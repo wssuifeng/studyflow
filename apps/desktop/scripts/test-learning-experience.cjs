@@ -54,43 +54,61 @@ test('Agent entry gives explicit found, missing, and invalid collaboration-root 
 {
 const root=path.resolve(__dirname,'../../..'),skill=path.join(root,'skills/studyflow-agent')
 const read=name=>fs.readFileSync(path.join(skill,name),'utf8')
-test('authoring entry is versioned and task references are all resolvable',()=>{
-  const entry=read('SKILL.md');assert.match(entry,/version: "2\.10\.0"/);assert.match(entry,/Course-authoring task routing/)
-  for(const file of ['entry-workflow.md','workspace-structure.md','course-authoring.md','authoring-presentation.md','authoring-prompts.md','authoring-workflows.md','english-course-authoring.md','authoring-review-examples.md','english-practice-v7.md']){assert.ok(entry.includes(file));assert.ok(fs.statSync(path.join(skill,'references',file)).isFile())}
- for(const file of fs.readdirSync(path.join(skill,'references')).filter(x=>x.endsWith('.md'))){const text=read('references/'+file);for(const link of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)){if(/^https?:|^#/.test(link[1]))continue;assert.ok(fs.existsSync(path.resolve(skill,'references',link[1].split('#')[0])),file+': '+link[1])}}
+test('authoring routes and on-demand references have no broken local file links',()=>{
+ const docs=['SKILL.md',...fs.readdirSync(path.join(skill,'references')).filter(x=>x.endsWith('.md')).map(x=>'references/'+x)]
+ for(const file of docs){for(const link of read(file).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)){if(/^https?:|^#/.test(link[1]))continue;assert.ok(fs.existsSync(path.resolve(skill,path.dirname(file),link[1].split('#')[0])),file+': '+link[1])}}
 })
-function assertCurrentAuthoringRoute(text){
- assert.equal((text.match(/^#{2,3} Course-authoring task routing$/gm)||[]).length,1,'one canonical authoring route')
- assert.ok(!text.includes('Course teaching design (before authoring content)'),'no legacy duplicate route')
- assert.doesNotMatch(text,/English software support is currently a design proposal|The proposed first English release/)
- assert.match(text,/repository Core now has English capabilities/)
- assert.match(text,/Discover `content\.course_package_schemas`/)
- assert.match(text,/Public\/installed Skill copies do not automatically receive repository edits/)
+const readRoutes=()=>({entry:read('SKILL.md'),bootstrap:read('references/entry-workflow.md'),packages:read('references/course-packages.md')})
+function assertCurrentAuthoringRoute({entry,bootstrap,packages}){
+ assert.match(entry,/^  version: "2\.10\.0"$/m)
+ assert.equal((entry.match(/^#{2,3} Course-authoring task routing$/gm)||[]).length,1,'one canonical authoring route')
+ assert.doesNotMatch(entry,/Course teaching design \(before authoring content\)|English software support is currently a design proposal|The proposed first English release/)
+ assert.match(entry,/installed Skill and CLI named in StudyFlow’s session handoff/)
+ assert.match(entry,/No public Skill lookup/)
+ for(const file of ['entry-workflow.md','workspace-structure.md','course-authoring.md','course-packages.md','authoring-presentation.md','authoring-prompts.md','authoring-workflows.md','english-course-authoring.md','authoring-review-examples.md','english-practice-v7.md']){assert.ok(entry.includes('references/'+file),file)}
+ assert.match(bootstrap,/`version --format json`、`capabilities --format json`、`doctor --format json`/)
+ assert.match(bootstrap,/`workspace\.root`/)
+ assert.match(bootstrap,/`system\.schema`/)
+ assert.match(packages,/`capabilities` for `content\.course_package_schemas`/)
 }
 test('long-term authoring routes to bounded material helpers without full upfront splitting',()=>{
- const entry=read('SKILL.md');assert.ok(entry.includes('learning-workspace-governance.md'));assert.ok(entry.includes('vocabulary-selection.md'));assert.ok(entry.includes('authoring-workspace --root'));assert.ok(entry.includes('authoring_workspace_*'))
+ const {entry,bootstrap}=readRoutes()
+ for(const file of ['learning-workspace-governance.md','vocabulary-selection.md'])assert.ok(entry.includes(file),file)
+ assert.match(bootstrap,/authoring-workspace --root/)
+ for(const subcommand of ['query','coverage','audit','select','link'])assert.ok(bootstrap.includes('authoring_workspace_'+subcommand),subcommand)
  const governance=read('references/learning-workspace-governance.md');assert.ok(governance.includes('没有可靠正向证据'));assert.ok(governance.includes('不为获得证据擅自open'));assert.ok(governance.includes('不自动判断'))
  const words=read('references/vocabulary-selection.md');assert.ok(words.includes('不要先全库AI分类'));assert.ok(words.includes('learning_evidence=false'));assert.ok(words.includes('--exclude-selections-dir'));assert.ok(words.includes('不能认证回执来自CLI'))
- assert.ok(words.includes('旧版 CLI 未列出能力时'));assert.ok(words.includes('capabilities --format json'))
+ assert.ok(words.includes('若缺少能力'));assert.ok(words.includes('人工完成有界选择或核对'));assert.ok(words.includes('不伪造原生回执'))
 })
-test('authoring routing has one current capability-based source without legacy proposal wording',()=>{
- assertCurrentAuthoringRoute(read('SKILL.md'))
+test('authoring routing uses the explicit installation handoff and runtime discovery',()=>{
+ assertCurrentAuthoringRoute(readRoutes())
 })
-test('authoring consistency guard rejects stale statements duplicate routes and missing discovery',()=>{
- const text=read('SKILL.md');assertCurrentAuthoringRoute(text)
- for(const broken of [text+'\nEnglish software support is currently a design proposal',text+'\n## Course-authoring task routing',text.replace('Discover `content.course_package_schemas`','Skip discovery')])assert.throws(()=>assertCurrentAuthoringRoute(broken))
+test('authoring guard rejects stale statements, duplicate routes and missing discovery',()=>{
+ const routes=readRoutes();assertCurrentAuthoringRoute(routes)
+ for(const broken of [
+  {...routes,entry:routes.entry+'\nEnglish software support is currently a design proposal'},
+  {...routes,entry:routes.entry+'\n## Course-authoring task routing'},
+  {...routes,bootstrap:routes.bootstrap.replace('`workspace.root`','the directory name')},
+  {...routes,packages:routes.packages.replace('`content.course_package_schemas`','a hard-coded version')},
+ ])assert.throws(()=>assertCurrentAuthoringRoute(broken))
 })
 test('external author reference requires version and frozen-question binding before grading',()=>{
  const text=read('references/course-authoring.md')
  for(const marker of ['材料revision或草稿版本','内容hash与题面指纹','参考版本/来源','不能伪造课程字段','按其实际题面匹配参考','缺匹配依据暂停相关批改'])assert.ok(text.includes(marker),marker)
-  const contract=read('references/course-experience-v5.md');for(const marker of ['content_revision/frozen_content_revision/question_hash/reference_hash','同题ID改题拒绝','旧轮次读原版'])assert.ok(contract.includes(marker),marker)
+  const contract=read('references/course-experience-v5.md');for(const marker of ['content_revision/frozen_content_revision/question_hash/reference_hash','同题ID改题拒绝','历史作答仍按提交时的冻结题面解释'])assert.ok(contract.includes(marker),marker)
  assert.ok(read('references/authoring-prompts.md').includes('旧历史证据不改写'))
 })
 
-test('teaching, validation and rendering remain separate; authorized maintenance uses the W2 reset contract',()=>{
+test('teaching, validation and rendering remain separate',()=>{
  const text=read('references/course-authoring.md')
-  for(const marker of ['结构校验、内容审核、真实渲染是三道独立关','作者按授权来源逐条复核事实/教学语义','quality-check读取','requirements只写','作者材料','参考必须实际解答问题','CLI validate','真实呈现未验','明确课程授权','失败、无变化及幂等重放不能反复重置','不将purge当常规修法'])assert.ok(text.includes(marker),marker)
+ for(const marker of ['结构校验、内容审核、真实渲染是三道独立关','作者按授权来源逐条复核事实/教学语义','quality-check读取','requirements只写','作者材料','参考必须实际解答问题','CLI validate','真实呈现未验'])assert.ok(text.includes(marker),marker)
  assert.ok(!text.includes('错误查询增量仍待实现'))
+})
+test('maintenance verifies a preservation preview and never resets or purges to bypass a conflict',()=>{
+ const text=read('references/course-maintenance.md')
+ for(const marker of ['`progress_policy` defaults to `preserve`','`preserve_conflicts`','`can_apply=true`','Never automatically fall back to reset','obtain that authorization before choosing reset','never the preserve hash','same course, file bytes, expected revision and policy','An unchanged package or replay is not another reset','Never use deletion to work around a preview conflict'])assert.ok(text.includes(marker),marker)
+ assert.match(text,/--preview-hash <hash> --idempotency-key <stable-key>/)
+ assert.match(text,/course readback-check/)
 })
 test('presentation rules do not promise unsupported subsection or arbitrary HTML folding',()=>{
  const text=read('references/authoring-presentation.md')
@@ -105,6 +123,11 @@ test('English authoring keeps source inventory, grammar progression and actual l
 test('replay and concurrency safeguards are conditional on host, not universal tool calls or permission',()=>{
  const text=read('references/authoring-workflows.md')
  for(const marker of ['不因为Skill','稳定任务ID','动态结果','原负载/原键','UTF-8 BOM','固定最佳值'])assert.ok(text.includes(marker),marker)
+})
+
+test('English authoring traces both objectives and prerequisites, separating imitation from independent practice',()=>{
+ const text=read('references/english-course-authoring.md')
+ for(const marker of ['自然表达与语境审核','全部目标、中文提示、教学例句和完整答案变体','从节点查例句和练习','从例句和练习查先修','必要教学须在首次依赖前可见','示范和跟写是教学。独立作答另设题。','听音后写出不等于无辅助文字回忆'])assert.ok(text.includes(marker),marker)
 })
 
 test('English independent expressions and textual role review cannot be replaced by coverage or blank carriers',()=>{

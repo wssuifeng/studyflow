@@ -44,7 +44,7 @@
 
 ## 6. 只读体检工具与边界
 
-用确认过的 CLI 执行 `studyflow authoring-workspace --root <作者资料根> audit --config <根内JSON>`。先通过 `capabilities --format json` 确认 `authoring_workspace_audit`。只传获授权的作者资料根。旧版缺少该能力时，按本节手工核对并在回执里记录缺失。
+按[入口核验](entry-workflow.md)确认 `authoring_workspace_audit` 后，执行 `studyflow authoring-workspace --root <获授权作者资料根> audit --config <根内JSON>`。缺能力或运行失败时记录 CLI 版本、能力名及错误，在原授权范围手工核对，不能把人工结果记作工具通过。`PATH_BOUNDARY` 时核对根、配置和所引用路径，禁止扩大根、绕过链接检查或搬移业务数据来消除错误。
 
 `audit --config <根内JSON>`读取配置指定的三项职责，不扫全工作区。配置format=1，current_stage_id、state_file、stage_file、index_file，max_chars为路径→预算。stage_file包含stage_id、objectives（稳定id）、exit_criteria列表、excluded列表、next_stage（可null）。可以引用现有等价工件；不要为运行检查覆盖现行主控。
 

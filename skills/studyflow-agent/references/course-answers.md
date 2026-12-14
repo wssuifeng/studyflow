@@ -1,6 +1,6 @@
 # Whole-course answers · app 1.3.0 / protocol 1.2
 
-Use after capability discovery and authorization for answer submission or isolated product testing. Creating courses is not permission to invent learner answers.
+Use for explicitly authorized handling of supplied ordinary-course answers or isolated product testing. Never generate learner evidence. English drills follow [English operations](english-operations.md).
 
 ## Read first
 
@@ -13,7 +13,7 @@ Course detail supplies ordered lessons/exercise IDs. Answers get returns `course
 
 - `FIRST`: no formal answer; writable.
 - `REVISION`: latest formal state `NEEDS_REVISION`; new correction links to that parent.
-- `RETEST`: latest formal state `RETEST_REQUIRED`; new retest links to that parent.
+- `RETEST`: follow the returned writable task. Under the [published retest contract](closed-loop-contract.md#actual-retest), require `retest_task_id` and the designated editor. A decision alone does not make an answer writable.
 - `LOCKED`: passed or awaiting review; exclude from new writes.
 
 ## UTF-8 JSON file inside the selected workspace
@@ -27,7 +27,7 @@ Course detail supplies ordered lessons/exercise IDs. Answers get returns `course
 }
 ```
 
-To update a saved draft, also send its current `submission_id` and positive `expected_version`, keeping `parent_submission_id` for follow-ups. Omit unused ID fields, not null/empty placeholders. Use IDs/versions just read.
+The example covers a first answer and a correction. Check the current contract before using any follow-up form. To update a saved draft, also send its current `submission_id` and positive `expected_version`, keeping `parent_submission_id` for follow-ups. Omit unused ID fields, not null/empty placeholders. Use IDs/versions just read.
 
 ```text
 studyflow course answers save --id <course-id> --file <answers.json> --idempotency-key <save-key> --format json
