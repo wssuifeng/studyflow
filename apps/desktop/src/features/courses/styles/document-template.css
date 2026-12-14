@@ -24,7 +24,7 @@
 .teaching-disclosure{margin-top:14px;border-top:1px solid var(--theme-border-subtle)}
 .teaching-disclosure>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:12px 0 0;font-size:12px;font-weight:600;color:var(--theme-accent-primary)}
 .teaching-disclosure>summary::-webkit-details-marker{display:none}
-.teaching-disclosure>summary svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;transition:transform .15s ease;flex:none}
+.teaching-disclosure>summary svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;transition:transform var(--sf-control-duration);flex:none}
 .teaching-disclosure[open]>summary svg{transform:rotate(90deg)}
 .teaching-disclosure>summary small{margin-left:auto;color:var(--theme-text-muted);font-weight:400;font-size:11px}
 .teaching-disclosure>summary:focus-visible{outline:2px solid var(--theme-focus-ring);outline-offset:4px;border-radius:3px}
@@ -32,7 +32,7 @@
 @media(max-width:700px){:root .teaching-content.document-template .teaching-kind{white-space:normal}:root .teaching-content.document-template .teaching-details,:root .teaching-content.document-template .teaching-example{padding:16px}.teaching-disclosure>summary small{display:none}}
 @media(prefers-reduced-motion:reduce){.teaching-disclosure>summary svg{transition:none}}
 
-.study-restart-dialog{position:fixed;inset:0;z-index:300;margin:auto;width:min(480px,calc(100vw - 40px));max-height:80vh;overflow:auto;padding:26px;border:1px solid var(--theme-border-subtle);border-radius:14px;background:var(--theme-surface-raised);color:var(--theme-text-primary);box-shadow:0 20px 60px color-mix(in srgb,var(--theme-shadow-ink) 18%,transparent)}
+.study-restart-dialog{position:fixed;inset:0;z-index:300;margin:auto;width:min(480px,calc(100vw - 40px));max-height:80vh;overflow:auto;padding:var(--sf-space-7);border:1px solid var(--theme-border-subtle);border-radius:var(--sf-radius-lg);background:var(--theme-surface-raised);color:var(--theme-text-primary);box-shadow:var(--sf-shadow-3)}
 .study-restart-dialog h3{font-size:19px;margin:0 0 14px}.study-restart-dialog p{font-size:14px;line-height:1.8;margin:0 0 18px}.study-restart-dialog>div{display:flex;justify-content:flex-end;gap:10px}
 
 .study-restart-dialog::backdrop{background:color-mix(in srgb,var(--theme-shadow-ink) 24%,transparent)}

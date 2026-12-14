@@ -30,5 +30,5 @@ function open(item:QueueItem){
  <nav class="filter-tabs" aria-label="反馈筛选"><button v-for="tab in tabs" :key="tab.id" :class="{selected:filter===tab.id}" :aria-pressed="filter===tab.id" @click="filter=tab.id">{{tab.label}}</button></nav>
  <div class="feedback-rows"><button v-for="item in items" :key="item.id" class="feedback-row" @click="open(item)"><span :class="['status-chip',item.status.toLowerCase()]">{{item.label}}</span><div><strong>{{item.exercise_title}}</strong><small>{{item.course_title}} · {{item.lesson_title}}</small><p>{{item.next_action}}</p></div><span aria-hidden="true">→</span></button></div>
  <button v-if="cursor" class="secondary-button" :disabled="busy" @click="fetchPage()">{{busy?'读取中…':'加载更多'}}</button>
- <p v-if="!items.length&&!busy" class="empty-state">这里暂时没有记录。<button class="text-button" @click="navigate('/plans')">继续学习 →</button></p>
+ <div v-if="!items.length&&!busy" class="empty-state"><span class="empty-symbol" aria-hidden="true">◎</span><h3>这里暂时没有记录</h3><p>完成作答或等待 Agent 批改后，记录会出现在这里。</p><button class="text-button" @click="navigate('/plans')">继续学习 →</button></div>
 </template>

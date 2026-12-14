@@ -18,6 +18,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .app-shell.workspace-shell:not(.focus-shell) > .main-content {grid-column:2;}
 .app-shell.workspace-shell > .main-content {height:100%;min-height:0;overflow:auto;max-width:none;margin:0;scrollbar-gutter:stable;}
 .app-shell.workspace-shell .page-content {min-height:0;}
+/* 普通页内容不足一屏时页脚贴底，避免内容尾与窗口底之间出现大片死白。 */
+.app-shell.workspace-shell:not(.learning-shell) > .main-content {display:flex;flex-direction:column;}
+.app-shell.workspace-shell:not(.learning-shell) .page-content {flex:1;}
+.app-shell.workspace-shell:not(.learning-shell) .app-footer {margin-top:auto;}
 .app-shell.learning-shell {height:100dvh;min-height:0;overflow:hidden;grid-template-rows:minmax(0,1fr);}
 .app-shell.learning-shell.desktop-shell {height:calc(100dvh - 44px);}
 .app-shell.learning-shell > .sidebar {position:fixed !important;inset:0 auto 0 0;width:var(--panel-nav-width,228px);height:auto !important;min-height:0;overflow:hidden;align-self:stretch;z-index:3;}
@@ -39,7 +43,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .learning-shell .study-unit-heading {border:0;padding-bottom:0;}
 .learning-shell .study-unit-heading h3 {font-size:20px;}
 .learning-shell .study-unit-heading .eyebrow {font-size:10px;color:var(--sf-label-secondary);}
-.tools-toggle {display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:7px;background:transparent;color:var(--sf-label-secondary);font-size:12px;}
+.tools-toggle {display:flex;align-items:center;gap:var(--sf-space-2);padding:var(--sf-space-2) var(--sf-space-3);border-radius:var(--sf-radius-md);background:transparent;color:var(--sf-label-secondary);font-size:12px;}
 .tools-toggle svg {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.3;}
 .tools-toggle:hover,.tools-toggle[aria-expanded='true'] {background:var(--sf-active);color:var(--sf-brand);}
 .learning-shell .study-action-bar {margin-top:12px;padding:13px 0;background:var(--sf-bg-base);gap:10px;backdrop-filter:none;}
@@ -50,7 +54,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .learning-shell.focus-shell.panel-open {grid-template-columns:minmax(0,1fr) var(--panel-width);}
 .workspace-tool-panel {min-width:0;min-height:0;height:100%;overflow:visible;position:relative;}
 .workspace-tool-panel>.course-tools {height:100%;width:100%;position:relative;inset:auto;border-radius:0;box-shadow:none;padding:0;}
-.workspace-tool-panel .dock-workspace-heading {height:72px;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--sf-border-l1);}
+.workspace-tool-panel .dock-workspace-heading {height:72px;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:var(--sf-space-3);padding:var(--sf-space-3) var(--sf-space-4);border-bottom:1px solid var(--sf-border-l1);}
 .dock-workspace-heading>div {min-width:0;}
 .dock-workspace-heading span {display:block;color:var(--sf-label-secondary);font-size:10px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dock-workspace-heading strong {display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -59,9 +63,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .workspace-tool-panel .dock-tab-label {height:40px;}
 .workspace-tool-panel .dock-tab {border-right:0;}
 .workspace-tool-panel .dock-tab.selected {box-shadow:inset 0 -2px var(--sf-brand);background:var(--sf-bg-base);}
-.workspace-tool-panel .dock-pane {padding:22px 20px;}
+.workspace-tool-panel .dock-pane {padding:var(--sf-space-5);}
 .workspace-tool-panel .dock-menu {top:110px;}
-.dock-save-status {min-height:42px;display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--sf-border-l1);font-size:10px;color:var(--sf-label-secondary);}
+.dock-save-status {min-height:42px;display:flex;align-items:center;gap:var(--sf-space-2);padding:var(--sf-space-3) var(--sf-space-4);border-top:1px solid var(--sf-border-l1);font-size:10px;color:var(--sf-label-secondary);}
 .dock-save-indicator {width:5px;height:5px;flex:none;border-radius:50%;background:var(--teal);}
 .dock-save-status.has-error {color:var(--theme-status-danger);}
 .dock-save-status.has-error .dock-save-indicator {background:var(--theme-status-danger);}
@@ -80,20 +84,18 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .sound-preference input {accent-color:var(--sf-brand);width:17px;height:17px;}
 .feedback-preferences .secondary-button {margin-bottom:15px;}
 .state-learning {--state-bg:var(--sf-active);--state-ink:var(--sf-brand);}
-.knowledge-step {transition:background .15s,color .15s,box-shadow .15s,transform .12s;}
+.knowledge-step {transition:background-color var(--sf-control-duration),color var(--sf-control-duration),box-shadow var(--sf-control-duration),transform var(--sf-control-duration);}
 .knowledge-step.current {box-shadow:inset 0 0 0 1px var(--sf-brand);}
 .knowledge-step:hover:not(:disabled) {transform:translateY(-1px);}
-.knowledge-question textarea:focus {border-color:var(--sf-focus-ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-shadow-ink) 6.27%,transparent);}
-.panel-open .workspace-tool-panel {animation:panel-arrive .18s ease-out;}
+.knowledge-question textarea:focus {border-color:var(--sf-focus-ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-accent-primary) 14%,transparent);}
+.panel-open .workspace-tool-panel {animation:panel-arrive var(--sf-surface-duration) var(--sf-surface-easing);}
 @keyframes panel-arrive {from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
 @media (min-width:900px) and (max-width:1279px) {
- .learning-shell.panel-open .sidebar {padding:24px 10px;align-items:center;}
- .learning-shell.panel-open .brand>div:not(.brand-mark),.learning-shell.panel-open .nav-caption,.learning-shell.panel-open .sidebar-bottom,.learning-shell.panel-open .nav-badge {display:none;}
- .learning-shell.panel-open .sidebar nav {margin-top:28px;width:100%;}
- .learning-shell.panel-open .nav-item {font-size:0;padding:12px;justify-content:center;gap:0;}
- .learning-shell.panel-open .nav-icon {font-size:22px;width:auto;}
+ /* 契约（workspacePanel.ts）：图标轨仅 <900 启用；900–1279 保留 240 导航与完整大纲。
+    旧图标收敛块与契约矛盾且被主题覆盖，已移除；窄栏适配只作用于阅读头与动作区。 */
+ .learning-shell.panel-open .sidebar {padding:var(--sf-space-6) var(--sf-space-3);}
  .learning-shell.panel-open .reader-heading {flex-direction:column;gap:2px;}
- .learning-shell.panel-open .reader-progress {display:flex;gap:12px;flex-wrap:wrap;padding:0;}
+ .learning-shell.panel-open .reader-progress {display:flex;gap:var(--sf-space-3);flex-wrap:wrap;padding:0;}
  .learning-shell.panel-open .study-action-bar {align-items:stretch;flex-direction:column;}
  .learning-shell.panel-open .study-actions {justify-content:space-between;}
 }
@@ -115,7 +117,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 
 .dock-study-actions {padding:12px 16px;border-top:1px solid var(--sf-border-l1);}
 .dock-study-actions .study-actions {display:flex;justify-content:space-between;gap:12px;}
-.study-material {animation:reading-arrive .16s ease-out;}
+.study-material {animation:reading-arrive var(--sf-surface-duration) var(--sf-surface-easing);}
 @keyframes reading-arrive {from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.study-material{animation:none;}}
 

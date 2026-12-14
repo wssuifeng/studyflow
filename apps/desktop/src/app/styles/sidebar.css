@@ -1,3 +1,3 @@
 .desktop-shell .sidebar .brand { display:none; }
-.desktop-shell .sidebar { padding-top:20px; }
-.desktop-shell .sidebar .nav-caption { margin-top:16px; }
+.desktop-shell .sidebar { padding-top:var(--sf-space-5); }
+.desktop-shell .sidebar .nav-caption { margin-top:var(--sf-space-4); }

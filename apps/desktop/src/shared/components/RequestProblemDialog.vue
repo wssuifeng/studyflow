@@ -36,7 +36,7 @@ defineExpose({open})
 .request-problem-modal{padding:0;border:0;background:transparent;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:visible}
 .request-problem-modal::backdrop{background:color-mix(in srgb,var(--theme-overlay-ink) 27%,transparent);backdrop-filter:blur(5px)}
 .request-problem-card{width:100%;max-height:calc(100vh - 48px);overflow:auto}
-.request-problem-details{margin:18px 0;color:var(--theme-text-muted);font-size:12px}
+.request-problem-details{margin:var(--sf-space-5) 0;color:var(--theme-text-muted);font-size:12px}
 .request-problem-details summary{cursor:pointer}
 .request-problem-details code{overflow-wrap:anywhere}
 </style>

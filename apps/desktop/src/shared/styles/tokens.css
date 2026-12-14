@@ -1,0 +1,15 @@
+/* StudyFlow shared design tokens: 4px spacing grid, radius and elevation scales.
+   Values only — shell geometry contracts stay in shared/themes/runtime.css.
+   Imported first so every later layer can consume the scale. */
+:root{
+  --sf-space-1:4px;--sf-space-2:8px;--sf-space-3:12px;--sf-space-4:16px;
+  --sf-space-5:20px;--sf-space-6:24px;--sf-space-7:28px;--sf-space-8:32px;
+  --sf-space-10:40px;--sf-space-12:48px;
+  --sf-radius-xs:4px;--sf-radius-sm:6px;--sf-radius-md:8px;
+  --sf-radius-lg:var(--theme-radius,12px);
+  --sf-radius-xl:calc(var(--theme-radius,12px) + 4px);
+  --sf-radius-pill:999px;
+  --sf-shadow-1:0 1px 3px color-mix(in srgb,var(--theme-shadow-ink) 5%,transparent);
+  --sf-shadow-2:0 4px 14px color-mix(in srgb,var(--theme-shadow-ink) 8%,transparent);
+  --sf-shadow-3:0 12px 38px color-mix(in srgb,var(--theme-shadow-ink) 12%,transparent);
+}
