@@ -10,7 +10,7 @@
 
 参考随CourseRevision作者包与学习快照固定。默认学习DTO不附答案；用户展开调用exercise.reference.view记录提示，Agent用只读exercise.reference.read，不能混用。缺失available=false，不生成未经核实解析。
 
-定位二选一：{study_session_id,exercise_id}或{submission_id}，可带reference_revision选择不可变课程内容版本。返回content_revision/frozen_content_revision/question_hash/reference_hash。更正版只接受与冻结题面指纹相同的版本；同题ID改题拒绝。通过正常course.update.preview/apply更正参考，新轮次读新版，旧轮次读原版。
+定位二选一：{study_session_id,exercise_id}或{submission_id}，可带reference_revision选择不可变课程内容版本。返回content_revision/frozen_content_revision/question_hash/reference_hash。更正版只接受与冻结题面指纹相同的版本；同题ID改题拒绝。更正参考按[课程维护](course-maintenance.md)预览与回读，活动轮是否刷新看实际结果。历史作答仍按提交时的冻结题面解释。
 
 review.write可传reference_hash、reference_revision、reference_reason；先只读回读再填。更正版必须有原因。未传hash的旧客户端仍兼容，但依据未记录，不认证其已核对。独立复测任务不复用原题解析，读取任务自身依据。
 
@@ -22,4 +22,4 @@ learning.evidence必填plan_line_id；course_id/learning_mode可选，limit1—1
 
 笔记new_sources可附source_section_id（须有source_block_id），核对摘录属于冻结小节。course.source.read可带block_id+section_id定位，仍只读。
 
-示例：[合法/5课程](../examples/course-package-v5.json)。发布要逐题语义复核、实际Vue呈现、CLI回读；结构校验不替代教学/学习验收。真实旧课更新保留稳定ID/冻结历史，不重建或清理来换排版。
+[合成 /5 课程](../examples/course-package-v5.json)只演示结构。`q1` 的参考是占位文本，制课时须补全作答、解释和标准。发布要逐题语义复核、实际Vue呈现、CLI回读；结构校验不替代教学/学习验收。真实旧课更新保留稳定ID/冻结历史，不重建或清理来换排版。

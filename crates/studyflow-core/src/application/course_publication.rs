@@ -32,11 +32,27 @@ pub fn import_markdown(workspace: &Workspace, path: &Path) -> Result<Value, Stor
     })
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ProgressPolicy {
+    Preserve,
+    Reset,
+}
+
+impl ProgressPolicy {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Preserve => "preserve",
+            Self::Reset => "reset",
+        }
+    }
+}
+
 pub fn preview_update(
     workspace: &Workspace,
     id: &str,
     package: &Value,
     expected: i64,
+    policy: ProgressPolicy,
 ) -> Result<Value, StorageError> {
     let root = &workspace.settings().workspace;
     let summary = validated_summary(root, package)?;
@@ -47,6 +63,7 @@ pub fn preview_update(
         package,
         content_hash: summary["content_hash"].as_str().unwrap(),
         expected,
+        policy,
     }
     .preview(&db, root)
 }
@@ -56,6 +73,7 @@ pub fn apply_update(
     id: &str,
     package: &Value,
     expected: i64,
+    policy: ProgressPolicy,
     preview: &str,
     key: &str,
 ) -> Result<Value, StorageError> {
@@ -67,6 +85,7 @@ pub fn apply_update(
         package,
         content_hash: summary["content_hash"].as_str().unwrap(),
         expected,
+        policy,
     };
     atomic_write(&mut active.connection, |db| {
         change.apply(db, root, preview, key)

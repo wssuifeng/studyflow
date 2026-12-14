@@ -48,7 +48,7 @@ Same key + identical payload returns the original receipt; a changed payload/ver
 
 `notebook-get/save` remain format1 compatibility commands; save refuses a format2 notebook with NOTEBOOK_FORMAT_UPGRADE_REQUIRED. Never downgrade it. First apply atomically converts legacy quote+text into the same entry, retaining original blocks_json. It does not alter answers or learning rounds. JSON export preserves structure/provenance; Markdown/plain text are lossy.
 
-Public/installed Skill synchronization, real workspace migration and learner-note updates require separate explicit permission and evidence.
+Workspace migration and learner-note updates each require authorization and evidence for that action.
 
 
 Definite pre-validation rejection (INVALID_ARGUMENT or immutable/unsupported source/format) is not an unknown I/O outcome: correct the rejected content before an explicit new request. Preserve it for diagnostics/export. The desktop only preserves structured clipboard citations within the same plan and known provenance; cross-plan/other-window or external clipboard safely degrades to text with a notice. This does not claim native cross-window clipboard verification is complete.

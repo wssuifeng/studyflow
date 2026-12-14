@@ -1,4 +1,5 @@
 use std::{fs, path::PathBuf};
+use studyflow_core::application::course_publication::ProgressPolicy::Preserve;
 
 use serde_json::{json, Value};
 use studyflow_core::{
@@ -50,22 +51,32 @@ fn release_and_revision_keep_order_ids_and_old_source() {
     let original_bytes = fs::read(&first_path).unwrap();
     let mut next = initial.clone();
     next["lessons"][0]["title"] = json!("Revised intro");
-    let preview = preview_update(&workspace, id, &next, 1).unwrap();
+    let preview = preview_update(&workspace, id, &next, 1, Preserve).unwrap();
     let token = preview["preview_hash"].as_str().unwrap();
     assert_eq!(preview["changed_lessons"], json!(["intro"]));
     assert_eq!(
-        apply_update(&workspace, id, &next, 1, &"0".repeat(64), "wrong-preview")
-            .unwrap_err()
-            .code,
+        apply_update(
+            &workspace,
+            id,
+            &next,
+            1,
+            Preserve,
+            &"0".repeat(64),
+            "wrong-preview"
+        )
+        .unwrap_err()
+        .code,
         "PREVIEW_CHANGED"
     );
-    let applied = apply_update(&workspace, id, &next, 1, token, "revision-two").unwrap();
+    let applied = apply_update(&workspace, id, &next, 1, Preserve, token, "revision-two").unwrap();
     assert_eq!(
-        apply_update(&workspace, id, &next, 1, token, "revision-two").unwrap(),
+        apply_update(&workspace, id, &next, 1, Preserve, token, "revision-two").unwrap(),
         applied
     );
     assert_eq!(
-        preview_update(&workspace, id, &next, 1).unwrap_err().code,
+        preview_update(&workspace, id, &next, 1, Preserve)
+            .unwrap_err()
+            .code,
         "VERSION_CONFLICT"
     );
     assert_eq!(fs::read(first_path).unwrap(), original_bytes);
@@ -109,4 +120,43 @@ fn file_conflict_rolls_back_membership_and_document_rows() {
         import_package(&workspace, &next).unwrap()["knowledge_total"],
         2
     );
+}
+
+#[test]
+fn malformed_revision_stops_new_import_before_course_files_are_written() {
+    let (_fixture, workspace) = Fixture::new();
+    let initial = package();
+    let old = import_package(&workspace, &initial).unwrap();
+    // Damage only the JSON delimiter in the closed synthetic fixture, keeping the row length.
+    let marker = br#""package_id":"immutable-sample""#;
+    let database = &workspace.settings().database;
+    let mut bytes = fs::read(database).unwrap();
+    let positions: Vec<_> = bytes
+        .windows(marker.len())
+        .enumerate()
+        .filter(|(_, window)| *window == marker)
+        .map(|(index, _)| index)
+        .collect();
+    assert_eq!(positions.len(), 1);
+    bytes[positions[0] + marker.iter().position(|&byte| byte == b':').unwrap()] = b'!';
+    fs::write(database, bytes).unwrap();
+
+    let mut candidate = initial;
+    candidate["package_id"] = json!("separate-package");
+    candidate["course"]["title"] = json!("Another course");
+    let error = import_package(&workspace, &candidate).unwrap_err();
+    assert_eq!(error.code, "COURSE_REVISION_JSON_INVALID");
+    let plan = planning::plan_detail(
+        &workspace.inspect().unwrap(),
+        old["plan_id"].as_str().unwrap(),
+        planning::today(),
+    )
+    .unwrap();
+    assert_eq!(plan["courses"].as_array().unwrap().len(), 1);
+    assert_eq!(plan["courses"][0]["id"], old["course_id"]);
+    assert!(!workspace
+        .settings()
+        .workspace
+        .join("content/course-packages/separate-package")
+        .exists());
 }

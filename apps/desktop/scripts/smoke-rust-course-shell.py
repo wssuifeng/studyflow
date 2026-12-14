@@ -31,8 +31,10 @@ def fixture(cli, evidence):
     return plan['id'], first, second
 
 
-def show_course(page, course_id):
+def show_course(page, course_id, title):
     page.evaluate('(id) => {location.hash = `/course/${id}`}', course_id)
+    # The hash changes before the previous reader unmounts and the next reader loads.
+    expect(page.locator('.reader-context')).to_have_text(title, timeout=20_000)
     expect(page.locator('.study-material')).to_be_visible(timeout=20_000)
     assert page.url.split('#')[-1].split('?')[0] == '/course/' + course_id, page.url
 
@@ -75,7 +77,7 @@ def main(desktop, workspace, evidence):
             for theme, theme_id in [('序光', 'sequence-light'), ('国风朱红', 'cinnabar-paper'), ('白紫', 'white-violet')]:
                 page.locator('.theme-option').filter(has_text=theme).click()
                 expect(page.locator('html')).to_have_attribute('data-theme-id', theme_id)
-                show_course(page, first)
+                show_course(page, first, 'Native theory shell')
                 outline = page.locator('#course-sidebar-content')
                 page.get_by_role('button', name='收起目录', exact=True).press('Enter')
                 expect(outline).to_be_hidden()
@@ -109,7 +111,7 @@ def main(desktop, workspace, evidence):
             page.set_viewport_size(wide_viewport)
             checks.append('720px plan list, course list and settings fit the workspace without horizontal scrolling')
 
-            show_course(page, first)
+            show_course(page, first, 'Native theory shell')
             show_notes(page)
             scope = page.get_by_role('button', name='当前笔记位置')
             scope.press('Enter')
@@ -154,16 +156,16 @@ def main(desktop, workspace, evidence):
             page.get_by_label('导入主题配置文件').set_input_files(path)
             expect(page.locator('html')).to_have_attribute('data-theme-id', theme['id'])
             expect(notes.locator('html')).to_have_attribute('data-theme-id', theme['id'])
-            show_course(page, first)
+            show_course(page, first, 'Native theory shell')
             notes.get_by_role('button', name='放回侧栏 ↙', exact=True).click()
             editor = page.get_by_role('textbox', name='连续笔记编辑器', exact=True)
             expect(editor).to_have_attribute('contenteditable', 'true')
             expect(editor).to_contain_text('独立窗已保存标记。')
             checks.append('native notes window follows theme and returns the same saved edit to the main window')
 
-            show_course(page, second)
+            show_course(page, second, 'Second theory course')
             expect(page.get_by_text('Second theory course', exact=True).first).to_be_visible()
-            show_course(page, first)
+            show_course(page, first, 'Native theory shell')
             show_notes(page)
             expect(editor).to_contain_text('独立窗已保存标记。')
             checks.append('course switching keeps the notebook entries mapped to their original course')
@@ -190,7 +192,7 @@ def main(desktop, workspace, evidence):
             page = window(runner.chromium.connect_over_cdp(endpoint))
             page.on('pageerror', lambda err: errors.append(str(err)))
             expect(page.locator('html')).to_have_attribute('data-theme-id', 'native-test-theme')
-            show_course(page, first)
+            show_course(page, first, 'Native theory shell')
             editor = show_notes(page, editable=False)
             expect(editor).to_contain_text('独立窗已保存标记。')
             expect(editor).not_to_contain_text('未保存标记。')

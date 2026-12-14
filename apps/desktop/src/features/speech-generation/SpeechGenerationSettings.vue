@@ -238,11 +238,107 @@ onBeforeUnmount(() => {disposed = true; clearTimeout(timer); resetAudio()})
 </template>
 
 <style scoped>
-.speech-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 18px; }
+.speech-settings { display: grid; gap: 12px; min-width: 0; }
+.speech-settings > h3 { margin: 0; line-height: 1.4; }
+.speech-settings > p:first-of-type { max-width: 72ch; margin: 0; line-height: 1.6; }
+.speech-settings > .management-controls {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 10px;
+  background: var(--theme-surface-raised);
+}
+.speech-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 16px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 12px;
+  background: var(--theme-surface-raised);
+}
 .speech-fields .management-controls, .speech-endpoint { grid-column: 1 / -1; }
-.speech-endpoint { overflow-wrap: anywhere; }
-.speech-segment { border: 1px solid var(--theme-border-subtle); margin: 10px 0; padding: 10px; }
-.speech-editor { margin-top: 20px; border-top: 1px solid var(--theme-border-subtle); }
-.speech-settings textarea, .speech-settings select { width: 100%; color: inherit; background: var(--theme-surface-input); border: 1px solid var(--theme-border-subtle); padding: 8px; }
-.speech-settings audio { width: min(100%, 480px); margin-top: 12px; }
+.speech-fields > .field-label,
+.speech-segment > .field-label { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.speech-settings :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 8px;
+  color: var(--theme-text-primary);
+  background: var(--theme-surface-input);
+  font: inherit;
+}
+.speech-settings textarea { min-height: 5rem; resize: vertical; line-height: 1.6; }
+.speech-settings :is(input, select, textarea):focus-visible { border-color: var(--theme-accent-primary); }
+.speech-settings :is(input, select, textarea):disabled { cursor: not-allowed; opacity: .68; }
+.speech-endpoint {
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 9px 11px;
+  border-inline-start: 3px solid var(--theme-accent-primary);
+  border-radius: 6px;
+  background: var(--theme-surface-panel);
+  line-height: 1.55;
+}
+.speech-editor {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding-block-start: 18px;
+  border-top: 1px solid var(--theme-border-subtle);
+}
+.speech-editor > h4 { margin: 0; line-height: 1.45; }
+.speech-segment {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 10px;
+  background: var(--theme-surface-raised);
+}
+.speech-segment legend { padding-inline: 6px; color: var(--theme-text-secondary); font-weight: 650; }
+.speech-segment > button { justify-self: start; }
+.speech-fields > .management-controls,
+.speech-editor > .management-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.speech-fields > .management-controls {
+  padding-block-start: 10px;
+  border-top: 1px solid var(--theme-border-subtle);
+}
+.speech-fields > .management-controls > .text-button { color: var(--theme-status-danger); }
+.speech-fields > .management-controls > .text-button:hover:not(:disabled) {
+  color: var(--theme-status-danger);
+  background: var(--theme-status-danger-soft);
+}
+.speech-editor > .management-controls { padding-block: 2px; }
+.speech-editor > .management-controls button:disabled { cursor: not-allowed; opacity: .58; }
+.speech-settings audio { width: min(100%, 480px); max-width: 100%; margin-top: 4px; }
+.speech-settings > [role='alert'], .speech-settings > [role='status'] {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 8px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.speech-settings > [role='alert'] {
+  border-color: color-mix(in srgb, var(--theme-status-danger) 35%, var(--theme-border-subtle));
+  color: var(--theme-status-danger);
+  background: var(--theme-status-danger-soft);
+}
+.speech-settings > [role='status'] { color: var(--theme-status-info); background: var(--theme-status-info-soft); }
 </style>

@@ -25,8 +25,8 @@ def main(desktop, workspace, evidence):
     method('course.notes.save',{'study_session_id':sid,'lesson_id':lid,'text':'保留历史笔记','expected_version':0,'idempotency_key':'cli-note'})
     updated=json.loads(source.read_text(encoding='utf-8'));updated['package_id']='synthetic-details-revision';updated['lessons'][0]['blocks'][1]['body']+='\n\nCLI 新版补充解释。'
     revision=workspace/'revision.json';revision.write_text(json.dumps(updated,ensure_ascii=False),encoding='utf-8')
-    preview=method('course.update.preview',{'course_id':cid,'path':str(revision),'expected_revision':1})
-    receipt=method('course.update.apply',{'course_id':cid,'path':str(revision),'expected_revision':1,'preview_hash':preview['preview_hash'],'idempotency_key':'cli-revision'})
+    preview=method('course.update.preview',{'course_id':cid,'path':str(revision),'progress_policy':'reset','expected_revision':1})
+    receipt=method('course.update.apply',{'course_id':cid,'path':str(revision),'progress_policy':'reset','expected_revision':1,'preview_hash':preview['preview_hash'],'idempotency_key':'cli-revision'})
     assert receipt['learning_state_reset'] and sid in receipt['reset_study_sessions']
     sealed=method('course.study.get',{'study_session_id':sid});assert sealed['study']['source_changed'] and not sealed['study']['is_current']
     assert sealed['course']['study_status']=='ABANDONED' and 'CLI 新版' not in sealed['lessons'][0]['content_blocks'][1]['body']

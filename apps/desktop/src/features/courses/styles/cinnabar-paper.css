@@ -33,7 +33,7 @@
 }
 /* 装饰槽：侧栏底边回纹带，pointer-events:none，缺图时纯色回退不可见也不报错。 */
 :root[data-theme-id="cinnabar-paper"] .sidebar::after {
-  content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 44px; height: 74px;
+  content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 104px; height: 74px;
   background-image: var(--sidebar-landscape); background-position: center bottom; background-size: 100% auto; background-repeat: no-repeat;
   pointer-events: none; opacity: .5;
 }
@@ -248,7 +248,7 @@
 :root[data-theme-id="cinnabar-paper"] .plan-card,
 :root[data-theme-id="cinnabar-paper"] .today-plan-card { background: var(--theme-surface-panel); border: 1px solid var(--theme-border-subtle); box-shadow: var(--cinnabar-paper-shadow) }
 :root[data-theme-id="cinnabar-paper"] .workspace-panel h2,
-:root[data-theme-id="cinnabar-paper"] .plan-card h3,
+:root[data-theme-id="cinnabar-paper"] .plan-card .plan-card-title,
 :root[data-theme-id="cinnabar-paper"] .today-plan-card h3 { font-family: var(--theme-heading-font); letter-spacing: .03em }
 :root[data-theme-id="cinnabar-paper"] .theme-option { border-radius: 8px }
 :root[data-theme-id="cinnabar-paper"] .theme-option.selected { background: color-mix(in srgb, var(--theme-accent-soft) 34%, var(--theme-surface-panel)) }

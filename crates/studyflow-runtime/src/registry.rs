@@ -718,6 +718,15 @@ const RESET_TRAINING_VERSION: Field = Field {
     value_type: FieldType::NullableNonnegativeInteger,
 };
 
+const PROGRESS_POLICY: Field = Field {
+    value_type: FieldType::Choice {
+        values: &["preserve", "reset"],
+        default: "preserve",
+    },
+    key: "progress_policy",
+    title: "Progress Policy",
+    required: false,
+};
 const COURSE_REVISION: Field = Field {
     value_type: FieldType::PositiveInteger,
     key: "expected_revision",
@@ -1227,7 +1236,7 @@ const METHODS: &[Method] = &[
         name: "course_update_preview",
         method: "course.update.preview",
         kind: Kind::Read,
-        fields: &[COURSE_ID, PATH, COURSE_REVISION],
+        fields: &[COURSE_ID, PATH, PROGRESS_POLICY, COURSE_REVISION],
         schema_title: Some("UpdatePreviewRequest"),
         handle: course::preview_engine,
     },
@@ -1235,7 +1244,14 @@ const METHODS: &[Method] = &[
         name: "course_update_apply",
         method: "course.update.apply",
         kind: Kind::Write,
-        fields: &[COURSE_ID, PATH, COURSE_REVISION, PREVIEW_HASH, REQUEST_KEY],
+        fields: &[
+            COURSE_ID,
+            PATH,
+            PROGRESS_POLICY,
+            COURSE_REVISION,
+            PREVIEW_HASH,
+            REQUEST_KEY,
+        ],
         schema_title: Some("UpdateApplyRequest"),
         handle: course::apply_engine,
     },

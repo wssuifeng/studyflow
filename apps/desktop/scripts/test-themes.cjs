@@ -119,7 +119,8 @@ test('按钮loading态与spinner动画进入共享契约，app层不再自持spi
 
 test('表单与按钮focus环几何统一为共享层同一契约',()=>{
  const base=sharedStyle('base.css'),runtime=sharedFile('runtime.css'),iteration=sharedStyle('iteration.css')
- assert.match(base,/button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible\{outline:3px solid var\(--theme-focus-ring\);outline-offset:3px\}/)
+ assert.match(base,/button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,\[contenteditable="true"\]:focus-visible\{outline:3px solid var\(--theme-focus-ring\);outline-offset:3px\}/)
+ assert.match(base,/@media\(forced-colors:active\)[\s\S]*outline:2px solid Highlight!important/)
  assert.match(runtime,/:focus-visible\s*\{outline:3px solid var\(--theme-focus-ring\);outline-offset:3px\}/)
  assert.doesNotMatch(iteration,/:focus-visible\{[^}]*outline/)
 })

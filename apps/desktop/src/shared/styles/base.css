@@ -5,7 +5,8 @@ button,input,textarea{font:inherit}
 button{cursor:pointer;border:0;transition:background-color var(--sf-control-duration),color var(--sf-control-duration),border-color var(--sf-control-duration),box-shadow var(--sf-control-duration);color:inherit}
 button:active:not(:disabled){transition-duration:0s}
 button:disabled{cursor:not-allowed;opacity:.48}
-button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--theme-focus-ring);outline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,[contenteditable="true"]:focus-visible{outline:3px solid var(--theme-focus-ring);outline-offset:3px}
+@media(forced-colors:active){button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,[contenteditable="true"]:focus-visible{outline:2px solid Highlight!important;outline-offset:3px;box-shadow:none!important}}
 a{color:var(--accent)}
 h1,h2,h3,p{margin:0}
 h1{font-size:27px;font-weight:650;letter-spacing:-.9px}

@@ -76,6 +76,10 @@ impl From<StorageError> for ApiError {
                 "当前工作区正在使用。",
                 "选择新的恢复目录，恢复后再切换工作区。",
             ),
+            "COURSE_REVISION_JSON_INVALID" => (
+                "课程导入在查重时停止。已有课程修订的包记录无法解析为 JSON。",
+                "暂停写入并保留现场。使用 workspace import 在新目录验证已有备份，核对课程和学习进度后再决定如何恢复。",
+            ),
             "DATABASE_NOT_FOUND" | "WORKSPACE_NOT_INITIALIZED" => {
                 ("找不到已有的工作区数据库。", "核对工作区目录与数据库配置。")
             }

@@ -39,6 +39,7 @@
 .status-banner.info{background:var(--theme-surface-canvas);border-color:var(--theme-border-subtle);color:var(--theme-accent-primary)}
 .status-banner p{font-size:11px;font-weight:400}
 .status-banner .text-button{margin-left:auto;color:inherit;font-size:21px;font-weight:400}
-.notice-enter-active,.notice-leave-active,.page-enter-active,.page-leave-active{transition:opacity .18s,transform .18s}
+.notice-enter-active,.notice-leave-active{transition:opacity .18s,transform .18s}
+.page-enter-active,.page-leave-active{transition:opacity .12s}
 .notice-enter-from,.notice-leave-to{opacity:0;transform:translateY(-7px)}
-.page-enter-from,.page-leave-to{opacity:0;transform:translateY(5px)}
+.page-enter-from,.page-leave-to{opacity:0}

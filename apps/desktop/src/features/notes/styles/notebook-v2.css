@@ -293,7 +293,8 @@
 .plan-notebook-v2 .notebook-conflict pre {max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:11px;}
 .plan-notebook-v2 .selection-tools {position:sticky;top:0;left:auto;z-index:50;margin-bottom:6px;}
 .plan-notebook-v2 .selection-tools>button {display:grid;place-items:center;}
-.plan-notebook-v2 .move-dialog {position:fixed;inset:0;z-index:1200;background:var(--theme-backdrop);}
+.plan-notebook-v2 .dialog-backdrop {position:fixed;inset:0;z-index:1200;background:color-mix(in srgb,var(--theme-overlay-ink) 34%,transparent);}
+.plan-notebook-v2 .move-dialog {width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;margin:auto;}
 .plan-notebook-v2 .move-dialog select {width:100%;}
 .plan-notebook-v2 .quiet-hint {margin:14px 0 0;font-size:10px;line-height:1.7;color:var(--muted);}
 .plan-notebook-v2 .notebook-search {padding:8px 12px;flex:none;background:var(--paper);border-bottom:1px solid var(--line);}
@@ -359,3 +360,143 @@
   .plan-notebook-v2 .scope-bar .icon-btn {width:27px;height:29px;}
 }
 @media(prefers-reduced-motion:reduce) {.plan-notebook-v2 [data-tooltip]::after {transition:none;}}
+
+/* Native modal semantics keep focus inside the top layer and make the rest of the window inert. */
+.plan-notebook-v2 dialog.move-dialog {position:fixed;inset:0;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;border:1px solid var(--theme-border-subtle);}
+.plan-notebook-v2 dialog.move-dialog::backdrop {background:color-mix(in srgb,var(--theme-overlay-ink) 34%,transparent);}
+.plan-notebook-v2 .notebook-document[contenteditable="true"]:focus-visible {outline:3px solid var(--theme-focus-ring);outline-offset:3px;border-radius:3px;}
+@media(forced-colors:active){.plan-notebook-v2 .notebook-document[contenteditable="true"]:focus-visible {outline:2px solid Highlight!important;outline-offset:3px;box-shadow:none!important}}
+
+/* Shared presentation contract: theme tokens change color, never notebook geometry. */
+.plan-notebook-v2 .scope-status {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  max-width:min(100%,28ch);
+  min-height:24px;
+  padding:3px 8px;
+  border:1px solid transparent;
+  border-radius:999px;
+  background:var(--theme-surface-canvas);
+  color:var(--theme-text-secondary);
+  line-height:1.4;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.plan-notebook-v2 .scope-status[aria-label="保存中"] {
+  border-color:color-mix(in srgb,var(--theme-status-info) 28%,var(--theme-border-subtle));
+  background:var(--theme-status-info-soft);
+  color:var(--theme-status-info);
+}
+.plan-notebook-v2 .scope-status[aria-label="保存中"]::before {
+  content:"";
+  width:10px;
+  height:10px;
+  flex:none;
+  border:1.5px solid currentColor;
+  border-top-color:transparent;
+  border-radius:50%;
+  animation:notebook-save-spin .9s linear infinite;
+}
+.plan-notebook-v2 .scope-status[aria-label="未保存"] {
+  border-color:color-mix(in srgb,var(--theme-status-warning) 30%,var(--theme-border-subtle));
+  background:var(--theme-status-warning-soft);
+  color:var(--theme-status-warning);
+}
+.plan-notebook-v2 .scope-status[aria-label="已保存"] {
+  border-color:color-mix(in srgb,var(--theme-status-success) 24%,var(--theme-border-subtle));
+  background:var(--theme-status-success-soft);
+  color:var(--theme-status-success);
+}
+@keyframes notebook-save-spin { to { transform:rotate(360deg); } }
+.plan-notebook-v2 .notebook-alert {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  padding:10px 14px;
+  border:1px solid var(--theme-border-subtle);
+  border-left:3px solid var(--theme-status-warning);
+  background:var(--theme-status-warning-soft);
+  color:var(--theme-status-warning);
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+.plan-notebook-v2 .notebook-alert > span { flex:1 1 18rem; min-width:0; }
+.plan-notebook-v2 .notebook-alert button {
+  min-height:32px;
+  border-radius:6px;
+  color:inherit;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+}
+.plan-notebook-v2 .notebook-alert button:disabled { opacity:.62; cursor:not-allowed; }
+.plan-notebook-v2 .notebook-conflict {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:10px;
+  border-left:3px solid var(--theme-status-warning);
+  color:var(--theme-text-primary);
+  overflow-wrap:anywhere;
+}
+.plan-notebook-v2 .notebook-conflict h4 { grid-column:1/-1; color:var(--theme-status-warning); }
+.plan-notebook-v2 .notebook-conflict pre {
+  min-width:0;
+  padding:9px;
+  border:1px solid var(--theme-border-subtle);
+  border-radius:6px;
+  background:var(--theme-surface-panel);
+  color:var(--theme-text-secondary);
+  overflow-wrap:anywhere;
+}
+.plan-notebook-v2 .notebook-search input:focus-visible,
+.plan-notebook-v2 .scope-button:focus-visible,
+.plan-notebook-v2 .icon-btn:focus-visible,
+.plan-notebook-v2 .picker-item:focus-visible,
+.plan-notebook-v2 .entry-menu button:focus-visible {
+  outline:3px solid var(--theme-focus-ring);
+  outline-offset:2px;
+}
+.plan-notebook-v2 button:disabled { opacity:.62; }
+.plan-notebook-v2 dialog.move-dialog {
+  box-sizing:border-box;
+  padding:20px;
+  border-radius:12px;
+  background:var(--theme-surface-panel);
+  color:var(--theme-text-primary);
+  box-shadow:0 18px 48px color-mix(in srgb,var(--theme-shadow-ink) 22%,transparent);
+}
+.plan-notebook-v2 dialog.move-dialog h3 { margin:0 0 8px; }
+.plan-notebook-v2 dialog.move-dialog p { margin:0 0 16px; color:var(--theme-text-secondary); line-height:1.65; }
+.plan-notebook-v2 dialog.move-dialog label { display:grid; gap:6px; margin:12px 0; color:var(--theme-text-secondary); }
+.plan-notebook-v2 dialog.move-dialog select {
+  min-width:0;
+  min-height:38px;
+  padding:7px 9px;
+  border:1px solid var(--theme-border-strong);
+  border-radius:7px;
+  background:var(--theme-surface-input);
+}
+.plan-notebook-v2 dialog.move-dialog footer { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.plan-notebook-v2 dialog.move-dialog footer button { min-height:36px; padding:8px 12px; border-radius:7px; }
+@media(max-height:560px) {
+  .plan-notebook-v2 { min-height:0; }
+  .plan-notebook-v2 .notebook-scroll { padding-block:10px 16px; }
+  .plan-notebook-v2 .scope-picker-panel,
+  .plan-notebook-v2 .notebook-more-menu { max-height:calc(100dvh - 96px); overflow:auto; }
+  .plan-notebook-v2 dialog.move-dialog { max-height:calc(100dvh - 20px); padding:14px; }
+}
+@container studyflow-notebook (max-width:460px) {
+  .plan-notebook-v2 .notebook-scroll { padding-inline:14px; }
+  .plan-notebook-v2 .course-shell { padding:12px; }
+  .plan-notebook-v2 .entry-card { padding:16px 14px; }
+  .plan-notebook-v2 .scope-status { flex-basis:100%; justify-content:flex-start; margin:2px 0 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .plan-notebook-v2 .scope-status[aria-label="保存中"]::before { animation:none; border-top-color:currentColor; }
+  .plan-notebook-v2 .entry-card,
+  .plan-notebook-v2 .icon-btn,
+  .plan-notebook-v2 .picker-item,
+  .plan-notebook-v2 [data-tooltip]::after { transition:none; }
+  .plan-notebook-v2 .entry-card:hover { transform:none; }
+}

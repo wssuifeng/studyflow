@@ -2,11 +2,11 @@
 
 把课程阅读、练习作答、连续笔记和英语训练放在同一个本地学习工作台里；外部 Agent 通过 CLI 编写课程与批改反馈，桌面端负责学习和记录。
 
-**个人项目 · Vue 3 + Tauri + Rust · 源码版本 1.8.29**
+**个人项目 · Vue 3 + Tauri + Rust · 源码版本 1.8.33**
 
 项目使用 AI 编码工具开发与迭代。桌面端、CLI 与 Engine 共用 Rust Core 和本地 SQLite 工作区。
 
-[下载 Windows 安装包](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.29) · [源码运行](#源码运行) · [版本记录](docs/70_部署运行/源码与安装包对应表.md) · [Agent 接入](#外部-agent-怎样接入) · [Rust 迁移验证](docs/40_开发实施/2026-11-21-全Rust后端替换实施计划.md#8-换模型执行与续接)
+[下载 Windows 安装包](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.33) · [源码运行](#源码运行) · [版本记录](docs/70_部署运行/源码与安装包对应表.md) · [Agent 接入](#外部-agent-怎样接入) · [Rust 迁移验证](docs/40_开发实施/2026-11-21-全Rust后端替换实施计划.md#8-换模型执行与续接)
 
 ## 从阅读到反馈
 
@@ -77,10 +77,10 @@ npm --prefix apps/desktop run tauri -- dev
 ## 外部 Agent 怎样接入
 
 1. 从桌面「设置 → Agent 接入」复制当前接入说明。
-2. 阅读 [studyflow-agent Skill](skills/studyflow-agent/SKILL.md)，使用说明中的原生 CLI，执行 `version`、`capabilities` 和 `doctor`。各命令支持 `--format json`。
+2. 打开接入说明指定的安装目录内 `binaries/studyflow-agent/SKILL.md`，用同一说明指定的 CLI 和数据根执行 `version`、`capabilities`、`doctor`。各命令支持 `--format json`。不需要另装或查找公共 Skill。
 3. 读取 `call --method system.schema --format json` 的当前契约，按能力制作课包、生成并采用音频、发布课程或读取批改队列。
 
-仓库 Skill 2.10.0。生成、内容审核和真实 UI 呈现分别验证。工程验收、安装和公共 Skill 状态见 [版本表](docs/70_部署运行/源码与安装包对应表.md)。
+安装包内置 Skill 2.10.0。仓库的 `skills/studyflow-agent/` 仅供构建打包，不是另一个用户接入入口。课程包结构校验、内容审核和真实 UI 呈现分别验证。
 
 ## 继续阅读
 
@@ -93,6 +93,13 @@ npm --prefix apps/desktop run tauri -- dev
 许可证沿用仓库现状；本轮不新增许可证。
 
 ## 更新记录
+
+### 1.8.33（2026-12-14）
+
+- 外部 Agent 从桌面复制的指令进入，使用随安装包提供的 Skill。主入口按任务分流，英语制课补充了自然表达、先修顺序和独立练习的审核规则。
+- 普通课程原位修订默认尝试保留进度、草稿和笔记。预览显示冲突时不修改课程；重置进度需要明确授权。
+- 优化计划卡、三套主题以及英语听读写、笔记、批改和设置页面的布局。
+- [下载 Windows x64 MSI](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.33)
 
 ### 1.8.29（2026-11-22）
 

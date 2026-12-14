@@ -28,7 +28,12 @@ pub(crate) fn import_engine(params: &Params) -> Result<Value, ApiError> {
 }
 
 pub(crate) fn import(args: impl Iterator<Item = String>, structured: bool) -> ExitCode {
-    let (options, format) = match parse(args, &[("--file", true), ("--format", false)]) {
+    let args: Vec<_> = args.collect();
+    if structured && args.iter().any(|arg| arg == "--id") {
+        return execute("update-apply", args.into_iter());
+    }
+    let (options, format) = match parse(args.into_iter(), &[("--file", true), ("--format", false)])
+    {
         ParseResult::Valid(options, format) => (options, format.unwrap_or(false)),
         ParseResult::Help => return help(),
         ParseResult::Invalid => return usage_error(),
@@ -107,18 +112,28 @@ fn update(params: &Params, apply: bool) -> Result<Value, ApiError> {
     let workspace = workspace()?;
     let id = params["course_id"].as_str().unwrap();
     let expected = params["expected_revision"].as_i64().unwrap();
+    let policy = match params.get("progress_policy").map(Value::as_str) {
+        None | Some(Some("preserve")) => course_publication::ProgressPolicy::Preserve,
+        Some(Some("reset")) => course_publication::ProgressPolicy::Reset,
+        _ => {
+            return Err(ApiError::invalid_argument(
+                "progress_policy 必须为 preserve 或 reset。",
+            ))
+        }
+    };
     if apply {
         Ok(course_publication::apply_update(
             &workspace,
             id,
             &package,
             expected,
+            policy,
             params["preview_hash"].as_str().unwrap(),
             params["idempotency_key"].as_str().unwrap(),
         )?)
     } else {
         Ok(course_publication::preview_update(
-            &workspace, id, &package, expected,
+            &workspace, id, &package, expected, policy,
         )?)
     }
 }
@@ -170,12 +185,14 @@ pub(crate) fn execute(action: &str, args: impl Iterator<Item = String>) -> ExitC
             ("--id", true),
             ("--file", true),
             ("--expected-revision", true),
+            ("--progress-policy", false),
             ("--format", false),
         ],
         "update-apply" => &[
             ("--id", true),
             ("--file", true),
             ("--expected-revision", true),
+            ("--progress-policy", false),
             ("--preview-hash", true),
             ("--idempotency-key", true),
             ("--format", false),
@@ -213,6 +230,9 @@ pub(crate) fn execute(action: &str, args: impl Iterator<Item = String>) -> ExitC
                         ApiError::invalid_argument("expected_revision 必须是正整数。")
                     })?;
                 let mut params = json!({"course_id":options["--id"],"path":options["--file"],"expected_revision":expected});
+                if let Some(policy) = options.get("--progress-policy") {
+                    params["progress_policy"] = json!(policy);
+                }
                 if apply {
                     params["preview_hash"] = json!(options["--preview-hash"]);
                     params["idempotency_key"] = json!(options["--idempotency-key"]);
