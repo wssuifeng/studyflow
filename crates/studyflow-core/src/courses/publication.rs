@@ -12,6 +12,15 @@ use crate::{
 
 use super::store::{self, CourseFields};
 
+fn revision_lookup_error(error: rusqlite::Error) -> StorageError {
+    if let rusqlite::Error::SqliteFailure(code, Some(message)) = &error {
+        if code.extended_code == rusqlite::ffi::SQLITE_ERROR && message == "malformed JSON" {
+            return StorageError::caused_by("COURSE_REVISION_JSON_INVALID", error);
+        }
+    }
+    error.into()
+}
+
 pub(crate) fn import_package(
     db: &Connection,
     root: &Path,
@@ -25,7 +34,7 @@ pub(crate) fn import_package(
         "SELECT course_id,number,mapping_json FROM course_revisions
          WHERE json_extract(package_json,'$.package_id')=? AND content_hash=? ORDER BY number DESC LIMIT 1",
         params![package_id,hash],|row|Ok((row.get::<_,String>(0)?,row.get::<_,i64>(1)?,row.get::<_,String>(2)?)),
-    ).optional()? {
+    ).optional().map_err(revision_lookup_error)? {
         let mapping = store::load_json(&mapping)?;
         let ids: Vec<_> = package["lessons"].as_array().unwrap().iter().map(|lesson| &mapping["lessons"][lesson["id"].as_str().unwrap()]).collect();
         if ids.iter().any(|id| !id.is_string()) {
@@ -33,7 +42,15 @@ pub(crate) fn import_package(
         }
         return Ok(join(summary, json!({"created":false,"course_id":id,"revision":revision,"lesson_ids":ids})));
     }
-    let known = db.query_row("SELECT 1 FROM course_revisions WHERE json_extract(package_json,'$.package_id')=? LIMIT 1",[package_id], |_|Ok(())).optional()?.is_some();
+    let known = db
+        .query_row(
+            "SELECT 1 FROM course_revisions WHERE json_extract(package_json,'$.package_id')=? LIMIT 1",
+            [package_id],
+            |_| Ok(()),
+        )
+        .optional()
+        .map_err(revision_lookup_error)?
+        .is_some();
     if known {
         return Err(StorageError::new("COURSE_PACKAGE_CONFLICT"));
     }

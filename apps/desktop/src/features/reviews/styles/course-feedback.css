@@ -6,3 +6,18 @@
 .feedback-question-list { display:grid; }
 .feedback-question-list>div { display:flex; align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--theme-border-subtle); font-size:12px; }
 .feedback-question-list small { margin-left:auto; color:var(--theme-text-muted); font-size:10px; }
+
+.course-feedback-list { container-type:inline-size; container-name:course-feedback-list; min-width:0; }
+.course-feedback-card { min-width:0; overflow-wrap:anywhere; }
+.course-feedback-card > header { flex-wrap:wrap; }
+.course-feedback-card h3 { line-height:1.5; overflow-wrap:anywhere; }
+.feedback-question-list > div { min-width:0; flex-wrap:wrap; line-height:1.6; }
+.feedback-question-list > div > span { min-width:0; overflow-wrap:anywhere; }
+.feedback-question-list small { max-width:100%; overflow-wrap:anywhere; }
+@container course-feedback-list (max-width:520px) {
+  .course-feedback-card { padding:18px 16px 12px; }
+  .course-feedback-card > header { align-items:flex-start; flex-direction:column; gap:10px; }
+  .course-feedback-card > header .primary-button { max-width:100%; white-space:normal; }
+  .feedback-question-list > div { align-items:flex-start; gap:6px 10px; }
+  .feedback-question-list small { margin-left:0; flex-basis:100%; }
+}

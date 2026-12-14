@@ -55,3 +55,17 @@ const row = computed(() => ({
     <slot v-if="submitted" name="continue" />
   </section>
 </template>
+
+<style scoped>
+.essay-exercise { min-width: 0; }
+.essay-exercise > [role='status'] {
+  max-width: 84ch;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--theme-status-warning) 35%, var(--theme-border-subtle));
+  border-radius: 8px;
+  color: var(--theme-status-warning);
+  background: var(--theme-status-warning-soft);
+  line-height: 1.55;
+}
+</style>

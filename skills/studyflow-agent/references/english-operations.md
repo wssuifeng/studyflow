@@ -1,58 +1,58 @@
-# English operations · repository implementation baseline
+# English operations
 
-This reference documents transport and boundaries, not permission to operate the learner. Discover methods and `system.schema` on the selected CLI. All examples use `studyflow call --method <method> --file <absolute-request.json> --format json`; Engine names are not shell commands.
+Check `engine_capabilities` for each method and its `kind` on the selected CLI. Use `system.schema` for request fields and `call --method <method> --file <absolute-request.json> --format json` for Engine calls. Authoring permission does not cover learner actions.
 
 ## Authoring versus learning
 
-Course validate/import and update preview/apply author content. `course.study.open` accepts optional `plan_line_id` for the actual course membership. A resumed active round retains its frozen plan: `scope_notice` does not migrate old answers/errors. English `get` returns input structure, original input and item state, not answer targets. Frozen targets/checker survive course revisions.
+- Use [course packages](course-packages.md) for `/6` word and sentence drills. For new `/8` mixed practice in `english` mode and legacy `/7` in `general` mode, see [focused practice](english-practice-v7.md). When `content.practice_groups` is absent, check methods and matching samples. Preview reading and listening groups with `practice.author.preview`.
+- For an existing round, read `course.study.get` within scope. `course.study.open` **writes** and accepts optional `plan_line_id` for actual course membership. Resuming uses the captured scope. A `scope_notice` does not migrate prior answers or errors. Interpret historical work against its frozen targets and checker.
+- An update may refresh compatible material in an active round. Follow [course maintenance](course-maintenance.md) for preview and readback. Prefer `preserve` when supported. Stop on conflicts. `reset` requires explicit authorization.
 
-Learning writes use `study_session_id`, controlled IDs, returned CAS versions and stable idempotency keys. `course.english.save/check/reveal/submit/navigate/request-review` support draft, local matching, explicit assistance, whole-course confirmation, position and Agent dispute review. The ordinary whole-course answer endpoint rejects English writes. Never send `matched=true` or fabricate a learner attempt.
+## Training and retries
 
-`course.english.retest-get/save/check` operate on an actual English task; drafts save with `expected_version`, and final checking requires the same returned version through the Engine. A completed retest is immutable; subsequent practice uses a new task. Original-item retests freeze source/checker and preserve parent/child history. Agent-authored progressive new-sentence learning uses the separate `/4` supplemental-course publication contract in [English remediation](english-remediation.md); it is not an original-item RetestTask. Discover its methods on the selected executable.
+`course.english.get` returns input structure, original input and item state without answer targets. For training writes use `study_session_id`, controlled IDs, returned versions (`expected_version` or `expected_versions` where required) and stable idempotency keys. Never supply `matched=true`, fabricate a learner attempt or use the ordinary whole-course answer endpoint for English drills.
+
+- Under `course.english`, `save/check/reveal/submit/navigate` cover drafts, local matching, assistance, whole-course confirmation and position. `course.english.request-review` serves supported disputes. Its presence does not create a new review option in the training UI.
+- Group `save` and `confirm` under `practice.reading.*` or `practice.listening.*` are learner writes, as is `practice.essay.submit`. Keep them out of author preview.
+- `course.english.retest-get`, `course.english.retest-save` and `course.english.retest-check` use a real `task_id`. Pass the latest returned `expected_version` for each save and final check. Original-item retests freeze the source and checker, retain parent/child history and are immutable once completed. Further practice needs a new task. Error-driven new sentences follow the [supplemental publication contract](english-remediation.md) on supported `/4` or `/5` packages.
+
+On uncertain writes read back first. Reuse the original JSON and key only for the same request. On `VERSION_CONFLICT` reread and preserve local input. Never force an overwrite or purge and rebuild to bypass an active round.
 
 ## Bounded errors
 
-- `mistakes.notebooks`: plan/domain notebook IDs, no answers.
-- `mistakes.summary/list`: specify `notebook_id`, or `plan_line_id + domain` (`general` or `english`); optional `course_id`, ISO `since/until`, `objective_id` for English, `archived`; English `view=training_errors|review_queue`.
-- `list`: limit1—100, opaque `next_cursor` bound to the exact scope. Keep scope constant when continuing; restart when filters change.
-- English `failed_attempts/failed_rounds` respect evidence time filters; unfiltered summary rounds are de-duplicated across the selected range, not a sum of item-rounds. List `lifetime_failed_attempts/lifetime_failed_rounds` explicitly retain lifetime counts. Failed local matches accepted by an Agent remain raw history but are excluded from `valid_error_evidence`.
-- `mistakes.context`: scoped identifier, optional returned `expected_version`, limit and cursor; includes bounded frozen question, attempt/feedback and original input. Read only relevant entries, not the entire workspace.
-- `mistakes.english.review.select`: authorized manual selection only, identifier/version/key. High-frequency failures do not automatically flood the review list.
-- `mistakes.retest.request`: authorized original-item no-hint task, identifier/version/key. Repeated requests do not replace an active task. A completed publication receipt replays its original response.
-- `mistakes.archive.preview/apply`: explicit scope, inspected `preview_hash`, stable key. Logical archive only; active review tasks are protected, original evidence is not deleted.
+1. `mistakes.notebooks` lists plan/domain notebook IDs without answers. Query `mistakes.summary` then `mistakes.list` with `notebook_id` or `plan_line_id` plus `domain` (`general` or `english`). Optional filters include `course_id`, ISO `since`/`until`, `archived` and, for English, `objective_id` and `view=training_errors|review_queue`.
+2. Set `limit` to 1–100. Continue with the opaque `next_cursor` only for the identical scope. Restart pagination after filter changes.
+3. Read `mistakes.context` only for selected identifiers. Keep the same scope, use the returned `expected_version` when available and bound the frozen question, attempts, feedback and original input with `limit` and `cursor`.
 
-## Audio and failure handling
+English `failed_attempts` and `failed_rounds` respect time filters. Unfiltered summary rounds count distinct rounds across the range. Do not sum item-rounds. List fields `lifetime_failed_attempts` and `lifetime_failed_rounds` retain lifetime counts. Agent-accepted mismatches remain in raw history and are excluded from `valid_error_evidence`.
 
-`audio.dictionary.lookup`: a frozen study/item, optional `word_index`, requested `accent=en-US|en-GB`. Target/reference visibility is checked first. Provider errors do not block text training; `accent_verified=false` is not audible validation. Current cache is bounded process-local metadata, not permanent offline audio. No TTS generation/asset import capabilities exist.
+For authorized manual review selection (`mistakes.english.review.select`) or a no-hint original-item retest (`mistakes.retest.request`), use the scoped identifier, returned version and stable key. Frequency alone never triggers selection. Repeating a request preserves an active task and replays a completed publication receipt. Logical archive uses `mistakes.archive.preview` and `mistakes.archive.apply` with explicit scope, inspected `preview_hash` and stable key. Active review tasks are protected and original evidence remains.
 
-Preserve exact JSON and original key on uncertain writes. Never retry a changed answer under the old key. `VERSION_CONFLICT` means reread and preserve local input, not force overwrite. Authoring should stop on unsupported capabilities; maintenance must not silently purge/rebuild a real learning workspace to bypass active rounds.
+## Pronunciation and listening assets
 
+`audio.dictionary.lookup` uses the frozen `study_session_id` and `exercise_id`, optional `word_index` and requested `accent=en-US|en-GB`. It checks target/reference visibility before returning a controlled pronunciation address. Provider failure need not block text training. A URL or `accent_verified=false` cannot establish audible playback or accent. The bounded process-local metadata cache offers no permanent offline audio.
 
-## 1.8.0增量能力
-发现实际capabilities中的/5后，可沿用原普通/英语/递进契约并增加受控小节与本地答案解析。批改参考、提示证据、计划课程位置和新字段详见[course-experience-v5](course-experience-v5.md)。不支持时不使用新字段；安装与仓库副本不自动一致。
+Dictionary lookup cannot create [listening assets](english-practice-v7.md#course-audio). Check `content.speech_generation`, `speech.job.start`, `speech.job.preview` and `speech.asset.adopt` separately. TTS and adoption need explicit authorization. Verify configuration and playback independently.
 
+## 训练交互与旧版兼容
 
-### 1.8.1交互与词典时序补充
-词典lookup即时返回受控发音地址及课程辅助信息；网络音标/释义在有界后台读取，metadata_status可为loading/ready/unavailable/deferred/not_requested。后台失败不表示训练保存失败；同词请求去重、失败短缓存，不阻塞CLI/Engine写入。不得为了获取词典辅助而显示用户输入作为标准答案。
+### 词句训练（1.8.2 起，`/6`）
 
-Ctrl+Quote在当前词位上方显示提示、Ctrl+Semicolon显示本句提示，不替换输入编辑器；查看仍写辅助证据。快捷键不抢笔记/IME/重复按键。自动保存允许继续输入，切项先等在途请求及最新输入确认；未知写入仍保留原幂等键。
-键音是本地反馈，与网络朗读分开；可按用户选择导入本地短音频，不把第三方音频或其私人路径写进课程包或公共仓库。
+`/6` 继承 [/5 小节与本地解析](course-experience-v5.md)，新增 `sentence_parts` 和可不同词数的完整 `accepted_answers`。新即时训练只用 `local_exact`。历史 `agent` 数据仍可在原 `target` 和可接受答案范围内本地检查，保留已有待审和已通过答案。检查返回 `error_count`。默认连续两错或 `Ctrl+Semicolon` 显示解析，正确后隐藏。
 
-## 1.8.2 /6训练增量
+- `Ctrl+Quote` 朗读整句，`Ctrl+Shift+Quote` 朗读当前词。默认进入项和检查后各朗读一次。听音可在作答前解析冻结目标，文本答案仍需通过或显式提示。听音不能证明已查看文字解析或已掌握。
+- 所选词典口音失败，可在同一受控词典换另一口音试一次并告知用户，保留原偏好。两次失败再试本机英文声音即时朗读。可枚举声音不代表播放成功，遇到 `synthesis-failed` 等错误如实说明未播放。
+- `Ctrl+Period` 暂跳或正确后下一项，`Ctrl+Comma` 上一项。词位齐全时 `Enter` 可从当前词检查，`Space` 仍移至下一词。自动保存期间可继续输入，切题前等待在途请求和最新输入确认。
+- 整课确认前只读回查。若有空白、暂跳或未通过项，学习端先 `navigate` 到第一缺项，暂不 `submit`。服务端仍校验全课。明确返回 `COURSE_INCOMPLETE` 后允许退出，不按未知保存结果持续锁定。
 
-/6继承/5，新增受控sentence_parts与不同词数完整accepted_answers；新即时训练只local_exact。历史agent数据在现有target/accepted范围内可以本地检查，已等待审核/已通过的历史答案仍保留；前端不再提供新审核入口。检查结果返回error_count，默认连续两错或Ctrl+Semicolon显示解析，正确后不渲染。听音read可在作答前解析冻结目标，不能据此宣称已查看文本解析或已掌握；文本答案read仍要求已通过/显式提示。
+### 旧版提示与词典元数据
 
-Ctrl+Quote整句朗读、Ctrl+Shift+Quote当前词、Ctrl+Semicolon解析、Ctrl+Period暂跳/正确后下一项、Ctrl+Comma上一项。所有词位完整时Enter从当前词直接检查，Space仍向下一词。自动朗读默认进入项/检查结果各一次。所选词典口音失败后，可在同一受控词典尝试另一口音一次并明确通知，不修改用户口音偏好、不冒称已验证该口音；两次失败才尝试本机英文声音即时兜底。本机声音也可能启动失败（例如synthesis-failed），应明确未播放；不把可枚举声音或地址返回当成功。
+1.8.1 的 `Ctrl+Quote` 和 `Ctrl+Semicolon` 分别显示当前词和整句提示，保留编辑器并记录辅助证据。快捷键避开笔记、IME 和重复按键。键音是独立的本地反馈，可由用户选用本地短音频。课程包和公共仓库不得包含第三方键音或私人路径。
 
-整课完成先只读回查，存在空白/暂跳/未通过项先navigate第一缺项、不submit；服务端仍验证全课，不能通过客户端进度绕过。未知提交保持原幂等键；确定COURSE_INCOMPLETE不作为未知保存失败持续锁住退出。
+旧版 lookup 即时返回发音地址和课程辅助信息，后台有界获取音标与释义，按词去重并短缓存失败。`metadata_status` 可为 `loading`、`ready`、`unavailable`、`deferred`、`not_requested`。后台失败不阻塞训练保存。不得把用户输入当标准答案展示。
 
+1.8.5 的 `audio.dictionary.metadata` 兼容接口只读冻结项的逐词辅助信息，不播放音频、不等待服务商 HTTP。缺失音标允许留空，返回值不认证口音或整句转写。现行训练界面不自动调用该接口、轮询 IPA 或显示状态重试条。作者按[英语制课规则](english-course-authoring.md)核对音标、语境短义和词性，独立短语不预设后续句法角色。
 
-## 1.8.5 incremental capabilities (discover the installed schema first)
+### Legacy evidence-free restart (1.8.5)
 
-`audio.dictionary.metadata` reads the current frozen item's per-word auxiliary metadata without playing audio or waiting for provider HTTP. Missing/unknown phonetics are allowed; returned word phonetics do not certify accent or sentence transcription.
-
-English evidence-free rounds may use the existing restart preview/restart flow. A preview includes `expected_training_version`; pass it unchanged together with `expected_version`, source hash and a stable idempotency key. Browsing/navigation alone may be allowed. Any saved input (even an empty saved draft), text reveal, check, completed training or unknown write blocks abandonment. Preview does not authorize restarting a learner's actual round.
-
-## 2.9.1 解析数据来源调整
-
-训练界面不再自动调用`audio.dictionary.metadata`或轮询IPA，不显示音标辅助状态/重试条；课程作者负责核对并写入音标、当前短义与词性。既有metadata只读API保留兼容，不作为新制课必经步骤。`audio.dictionary.lookup`继续负责整句/单词发音兜底。短语先按结构和最小必要语境编写，不因后续会作主语/宾语就在独立片段上断言该角色。详见[英语制课规则](english-course-authoring.md)。
+The compatibility path uses `course.study.restart.preview` and `course.study.restart` without `reset_current_state`. Browsing alone may be eligible. Any saved input (even an empty draft), text reveal, check, completed training or uncertain write blocks abandonment. Pass the preview's `expected_training_version`, `expected_version` and `expected_content_hash` unchanged with the `study_session_id` and a stable idempotency key. Preview grants no restart permission. Follow the maintenance procedure above for current resets.

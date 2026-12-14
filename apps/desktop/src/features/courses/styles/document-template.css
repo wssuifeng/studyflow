@@ -72,3 +72,55 @@
 :root[data-theme-id] .document-template.continuous-reading .teaching-section>.teaching-richtext>:last-child{margin-bottom:0}
 :root[data-theme-id] .document-template.continuous-reading .section-detail>.teaching-richtext>:last-child{margin-bottom:0}
 :root[data-theme-id] .document-template.continuous-reading .section-main>.teaching-sections{margin-top:20px}
+
+/* Shared course reading geometry: theme art and typography stay distinct, while
+   the reading measure follows the same learner preference in every built-in theme. */
+:root[data-theme-id] .learning-shell .study-material-body > * {
+  width: 100%;
+  max-width: var(--reading-width, 850px);
+  margin-inline: auto;
+}
+:root[data-theme-id] .learning-shell .study-unit-heading,
+:root[data-theme-id] .learning-shell .document-template.continuous-reading {
+  max-width: var(--reading-width, 850px);
+}
+
+/* Keep adjacent-lesson controls legible without letting long titles crowd the
+   page index; all themes share the grid, while their existing type/color recipes remain. */
+:root[data-theme-id] .learning-shell .sequence-page-turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 16px);
+}
+:root[data-theme-id] .learning-shell .sequence-page-turn > button {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 4px;
+}
+:root[data-theme-id] .learning-shell .sequence-page-turn > button > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Outline rows use the same comfortable hit area in each theme; long titles
+   wrap naturally so the course rail does not hide useful lesson names. */
+:root[data-theme-id] .sequence-outline-item {
+  min-height: 44px;
+  padding-block: 7px;
+}
+:root[data-theme-id] .sequence-outline-copy {
+  min-width: 0;
+}
+:root[data-theme-id] .sequence-outline-item .sequence-outline-copy strong {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

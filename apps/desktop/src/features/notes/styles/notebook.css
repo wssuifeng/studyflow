@@ -69,3 +69,44 @@
 .notebook-reading{margin:0;padding:3px 1px;color:var(--sf-label-primary);font:inherit;font-size:13px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
 .notebook-add-line{border-top:1px dashed var(--sf-border-l1);font-size:10px}
 @media(max-width:650px){.notebook-toolbar{display:block}.notebook-actions{margin-top:8px}.notebook-search{flex:1}.notebook-search input{width:100%}}
+
+/* Feature-only clarity and compact-window behavior for the legacy notebook surface. */
+.plan-notebook:not(.plan-notebook-v2) { min-width:0; }
+.plan-notebook:not(.plan-notebook-v2) .notebook-heading,
+.plan-notebook:not(.plan-notebook-v2) .notebook-toolbar { min-width:0; flex-wrap:wrap; }
+.plan-notebook:not(.plan-notebook-v2) .notebook-heading h3,
+.plan-notebook:not(.plan-notebook-v2) .notebook-subtitle { min-width:0; overflow-wrap:anywhere; }
+.plan-notebook:not(.plan-notebook-v2) .notebook-alert {
+  border:1px solid var(--theme-border-subtle);
+  border-left:3px solid var(--theme-status-warning);
+  border-radius:8px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.plan-notebook:not(.plan-notebook-v2) .notebook-editor:focus-visible {
+  outline:3px solid var(--theme-focus-ring);
+  outline-offset:2px;
+  border-radius:4px;
+}
+.plan-notebook:not(.plan-notebook-v2) .notebook-block:focus-within { border-color:var(--theme-border-strong); }
+.plan-notebook:not(.plan-notebook-v2) .notebook-scope select { min-width:0; }
+.plan-notebook:not(.plan-notebook-v2) .notebook-action:disabled,
+.plan-notebook:not(.plan-notebook-v2) .notebook-link button:disabled,
+.plan-notebook:not(.plan-notebook-v2) .notebook-add-line:disabled {
+  color:var(--theme-text-muted);
+  cursor:not-allowed;
+  opacity:.62;
+}
+@media(max-width:480px) {
+  .plan-notebook:not(.plan-notebook-v2) .notebook-heading { align-items:flex-start; }
+  .plan-notebook:not(.plan-notebook-v2) .notebook-action { white-space:normal; }
+  .plan-notebook:not(.plan-notebook-v2) .notebook-scope { align-items:flex-start; flex-direction:column; }
+  .plan-notebook:not(.plan-notebook-v2) .notebook-scope select { max-width:100%; width:100%; }
+  .plan-notebook:not(.plan-notebook-v2) .plan-view-tabs { overflow-x:auto; scrollbar-width:thin; }
+  .plan-notebook:not(.plan-notebook-v2) .plan-view-tabs button { flex:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .plan-notebook:not(.plan-notebook-v2) .notebook-action,
+  .plan-notebook:not(.plan-notebook-v2) .notebook-scope-tabs button { transition:none; }
+  .plan-notebook:not(.plan-notebook-v2) .notebook-action:hover:not(:disabled) { transform:none; }
+}

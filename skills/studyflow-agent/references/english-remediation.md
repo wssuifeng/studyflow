@@ -1,8 +1,8 @@
 # Error-driven English supplemental learning
 
-补充课与迁移题同样执行[自然表达与语境审核](english-course-authoring.md#41-自然表达与语境审核所有英语制课任务必过)，先形成自然、准确的目标句，再反推渐进练习；不要为了重复错误词或旧句型制造生硬句。
+补充课与迁移题同样执行[自然表达与语境审核](english-course-authoring.md#41-自然表达与语境审核所有英语制课任务必过)，先形成自然、准确的目标句，再反推渐进练习；不要为了重复错误词或旧句型制造生硬句。按[英语专项 §7](english-course-authoring.md#7-整链审查与实际显示)检查整链，迁移题也要核对先修和脱提示条件。
 
-Use only after discovering the running CLI's package `/4`, `course.remediation.preview/publish/list/get`, and scoped mistake queries. Older binaries must not be treated as supporting them merely because this Skill was updated.
+For error analysis alone, use [scoped mistake queries](english-operations.md). For supplemental publication, check the actual CLI for the progressive package (`/4` or supported `/5`) and `course.remediation.preview/publish/list/get`. New reading, listening and essay courses use [the `/8` route](english-course-authoring.md#8-实际数据契约). Support for `/8` alone does not qualify a package for `SUPPLEMENT`.
 
 ## Scope and teaching decisions
 
@@ -20,10 +20,10 @@ Keep necessary definitions visible in teaching blocks. Optional deeper reasoning
 
 ## CLI contract
 
-Store the package and request JSON in the approved data workspace. Package validation remains read-only. Preview/publish fields:
+Keep the authoring archive in the collaboration workspace. For the handoff to the CLI, follow the installed command’s file boundary. If a workspace-local input file is required, stage only the authorized input. Validation remains read-only. Use these fields for preview and publication.
 
 - `plan_line_id`: selected plan; the package's plan name must match it.
-- `path`: package path within this workspace.
+- `path` identifies the authorized handoff package in the selected workspace.
 - `objective_ids`: 1–5 unique identifiers, present in the course's training objectives.
 - `rationale`: concise goal, evidence-based reason and prerequisite assumptions, at most 4,000 characters; not an unverified diagnosis.
 - `sources`: 1–30 aggregates, each `{aggregate_id, expected_version, evidence_ids}`; 1–10 unique valid evidence IDs per aggregate. Obtain real IDs from `mistakes.context`, never invent them.
@@ -35,8 +35,10 @@ Read `course.remediation.list` with required `plan_line_id`, optional `source_co
 
 ## Example and verification
 
-[Progressive package](../examples/english-remediation-package.json) is synthetic content, not learner material. Create real sources only from authorized existing error evidence. Validate, preview, publish and read back real CLI receipts. Do not open a learner round, fill answers or manufacture errors to make publication work. Source/provenance changes are controlled; a progressive revision cannot silently drop its protocol/objectives. Public and installed Skill copies require separate synchronization authority.
+The [synthetic package](../examples/english-remediation-package.json) illustrates `present-agreement`, not learner performance. The `prerequisites` block explains `read` → `reads` and `every day`. The `daily` item practises that phrase. Compare `base` (`I read a book.`) with `he` (`He reads a book.`), then check `she` (`She reads every day.`) for transfer. If `reads` is still visible or played aloud, the learner has support. Check again without that cue before claiming independent use. Recognizing the right form does not demonstrate independent production.
+
+Use only authorized existing error evidence as real sources. Validate and preview the package. Publish only with authorization and read back the result. Do not open a learner round, fill answers or manufacture errors to make publication work. For revisions to an existing supplement, follow [course maintenance](course-maintenance.md) for progress handling. Retain required progression, objectives and provenance checks.
 
 
 ## 1.8.0增量能力
-发现实际capabilities中的/5后，可沿用原普通/英语/递进契约并增加受控小节与本地答案解析。批改参考、提示证据、计划课程位置和新字段详见[course-experience-v5](course-experience-v5.md)。不支持时不使用新字段；安装与仓库副本不自动一致。
+发现实际capabilities中的/5后，可沿用原普通/英语/递进契约并增加受控小节与本地答案解析。批改参考、提示证据、计划课程位置和新字段详见[course-experience-v5](course-experience-v5.md)。不支持时不使用新字段。

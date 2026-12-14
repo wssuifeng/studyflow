@@ -12,15 +12,15 @@
 
 ## 2. 来源身份和查询接口
 
-原生入口为 `studyflow authoring-workspace`。使用 `system.installation` 核实 CLI 的绝对路径及参数，并用该 CLI 的 `capabilities --format json` 核实对应的 `authoring_workspace_query`、`authoring_workspace_select`、`authoring_workspace_coverage`、`authoring_workspace_link` 或 `authoring_workspace_audit`。旧版 CLI 未列出能力时，报告当前版本和缺失项，按现有资料人工完成有界选择或核对。新版随包 Skill 使用原生 CLI。旧版 Skill 内的 Python 工具原有参数可按下述方式迁移。
+按[入口核验](entry-workflow.md)确认本次命令。只读查询与覆盖检查不写文件；生成选择表和绑定发布回执会写作者资料，需要相应授权。若缺少能力，报告 CLI 版本和具体能力名，在授权材料内人工完成有界选择或核对，不伪造原生回执。
 
 指定`--root <作者资料根>`，不能是AppData数据根。`--source base=词表/base.tsv`可以重复，路径必须在根内、不能链接。源支持UTF-8四列TSV：word/phonetic/meaning/origin，中文列音标/释义/来源可替代；不自动猜其它格式。source_id要长期固定，否则条目ID随标识变化。entry_id由来源标识+原词形生成，排序/释义变化不改ID；词形纠错要保存旧→新关联。
 
-将旧命令中的 `python -X utf8 "<skill-root>/scripts/authoring_workspace.py"` 换为已核实的 CLI 加 `authoring-workspace`。既有 `--root`、子命令选项、JSON 回执及选择产物均可继续使用。以下 PowerShell 示例中 `$studyflow` 是该 CLI 的绝对路径。
+以下 PowerShell 示例中 `$studyflow` 是已核实的 CLI 绝对路径，`@cliArgs` 为调用数组中其余参数（没有时用空数组）。
 
 ```powershell
-& $studyflow authoring-workspace --root "<author-root>" query --source "base=词表/base.tsv" --word read --word data --limit 20
-& $studyflow authoring-workspace --root "<author-root>" query --source "base=词表/base.tsv" --contains "数据" --limit 20
+& $studyflow @cliArgs authoring-workspace --root "<author-root>" query --source "base=词表/base.tsv" --word read --word data --limit 20
+& $studyflow @cliArgs authoring-workspace --root "<author-root>" query --source "base=词表/base.tsv" --contains "数据" --limit 20
 ```
 
 输出含稳定ID、完整释义/来源、原行、母表hash和有界items。默认limit20，上限60；默认max_chars16000，上限32000。单条超预算拒绝，不截释义。筛选改变/源内容改变后旧cursor拒绝。没有条件时拒绝查询；`--browse --purpose "有限检查理由"`仅用于候选检查，不按返回顺序教课。
@@ -41,7 +41,7 @@
 
 `query ... --browse --purpose "阶段遗漏候选检查" --exclude-selections-dir <同一父目录> --limit 20`返回少量当前源版本尚未选项，可用cursor分批检查。有用候选须重新按目标选，不把检查游标当课程顺序，不为追求覆盖强教当前无关词。
 
-获授权实际导入后，保存真实`course detail --format json`回执，再`link --selection <版本目录> --receipt <回执JSON> --course <实际ID> --content-revision <实际版本>`登记关联。要求ok=true、course.id/content_revision一致并保留receipt hash；后续范围检查发现回执变化/丢失拒绝。它只校验文件/字段一致，不能认证回执来自CLI；Agent必须实际运行CLI并检查退出码，禁止伪造文件。导入关联明确learning_evidence=false。
+获授权实际导入后，核对真实 `course detail --id <course-id> --format json` 回执。只在回执不含个人作答、草稿、私人笔记等敏感内容且允许保存时归档，再用 `link --selection <版本目录> --receipt <回执JSON> --course <实际ID> --content-revision <实际版本>`登记关联。若回执含隐私且没有工具认可的安全回执，停止 link，仅记录脱敏摘要和未关联原因，不改造原回执冒充成功。要求ok=true、course.id/content_revision一致并保留receipt hash；后续范围检查发现回执变化/丢失拒绝。它只校验文件/字段一致，不能认证回执来自CLI；Agent必须实际运行CLI并检查退出码，禁止伪造文件。导入关联明确learning_evidence=false。
 
 ## 5. 阶段闭环与维护
 

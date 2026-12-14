@@ -50,6 +50,7 @@ async function renderPlans(plans,queryValue=''){
 test('计划卡按钮只承载实际信息：无嵌套标题/段落，无重复点击动作的链接落款',async()=>{
  const plans=[{id:'plan-a',name:'合成计划甲',priority:3,status:'ACTIVE',version:1},{id:'plan-b',name:'合成计划乙',priority:1,status:'ACTIVE',version:1}]
  const html=await renderPlans(plans)
+ assert.match(html,/<ul[^>]*aria-label="学习计划列表"[^>]*>(?:<!--[\s\S]*?-->)*<li><button class="plan-card"/)
  const card=html.match(/<button[^>]*plan-card[\s\S]*?<\/button>/)[0]
  assert.ok(!card.includes('<h2'));assert.ok(!card.includes('<p'))
  assert.ok(card.includes('class="plan-card-title"'))
@@ -86,6 +87,6 @@ test('计划卡密度收敛且样式选择器不再依赖卡内标题/段落元�
  assert.match(css,/\.plan-icon\{[^}]*width:32px;height:32px/)
  assert.ok(!css.includes(':nth-child(2n)'),'装饰性换色应移除')
  assert.match(css,/\.plan-card \.plan-card-title\{[^}]*display:block/)
- assert.match(css,/\.plan-card \.plan-card-meta\{[^}]*display:block[^}]*margin:8px 0 12px/)
+ assert.match(css,/\.plan-card \.plan-card-meta\{[^}]*display:block[^}]*margin-top:auto[^}]*padding-top:12px/)
  assert.ok(!css.includes('.text-link'))
 })

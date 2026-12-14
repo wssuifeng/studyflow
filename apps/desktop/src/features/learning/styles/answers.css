@@ -38,3 +38,20 @@
 .recovery-note { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-size:12px; padding:14px 17px; margin:15px 0; background:var(--theme-accent-soft); border-radius:9px; color:var(--theme-accent-primary); }
 .recovery-note>span { flex:1; min-width:200px; }
 .recovery-note button { font-size:11px; padding:8px 12px; }
+
+/* Responsive answer metadata: keep progress and character guidance from
+   forcing horizontal overflow in the docked exercise pane. */
+.practice-summary {
+  min-width: 0;
+  white-space: normal;
+}
+.knowledge-question .answer-label {
+  flex-wrap: wrap;
+}
+.knowledge-question .answer-label span {
+  margin-left: auto;
+  text-align: right;
+}
+.question-footer {
+  flex-wrap: wrap;
+}

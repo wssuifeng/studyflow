@@ -14,6 +14,9 @@ use crate::{
     learning::material,
 };
 
+use crate::application::course_publication::ProgressPolicy;
+use crate::learning::{lifecycle, study_sessions};
+
 use super::{
     catalog, english, packages,
     store::{self, CourseFields},
@@ -142,6 +145,8 @@ fn objectives(content: &Value) -> BTreeSet<String> {
 
 fn check(
     db: &Connection,
+    root: &Path,
+    policy: ProgressPolicy,
     state: &Existing,
     next: &Value,
     content_hash: &str,
@@ -192,10 +197,10 @@ fn check(
             by_id.get(id).is_some_and(|old| *old != l).then_some(id)
         })
         .collect();
-    let rounds: i64 = db.query_row(
-        "SELECT COUNT(*) FROM course_study_sessions WHERE course_id=?",
+    let (rounds, unsealed): (i64, i64) = db.query_row(
+        "SELECT COUNT(*), COUNT(*) FILTER (WHERE abandoned_at IS NULL) FROM course_study_sessions WHERE course_id=?",
         [id],
-        |r| r.get(0),
+        |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
     let materially_changed = ["title", "summary", "subject", "difficulty"]
         .iter()
@@ -207,13 +212,109 @@ fn check(
     let new_revision = expected
         .checked_add(i64::from(materially_changed))
         .ok_or_else(|| StorageError::new("VERSION_CONFLICT"))?;
-    let preview = JsonFingerprint::Ascii.hash(&json!({"old":old,"new":next,"mapping":state.mapping,"course_id":id,"expected_revision":expected}));
+    let active = study_sessions::current(db, id)?.filter(|s| s.abandoned.is_none());
+    let session = active.as_ref().map(|s| s.id.as_str());
+    let mut blockers = Vec::new();
+    let mut replace_ids = Vec::new();
+    // Older workspaces can have saves before their first named study session.
+    let legacy: bool = db.query_row("SELECT NOT EXISTS(SELECT 1 FROM course_study_sessions WHERE course_id=?1) AND (EXISTS(SELECT 1 FROM learning_progress WHERE course_id=?1) OR EXISTS(SELECT 1 FROM submissions s JOIN exercises e ON e.id=s.exercise_id JOIN lessons l ON l.id=e.lesson_id WHERE l.course_id=?1))", [id], |r| r.get(0))?;
+    if materially_changed && policy == ProgressPolicy::Preserve && (session.is_some() || legacy) {
+        if !old_lessons.is_subset(&new_lessons) || !old_ex.is_subset(&new_ex) {
+            blockers.push(json!({"reason":"removed_learning_items"}));
+        }
+        if state.course["learning_mode"] == "english" {
+            // English navigation stores ordered item positions. Only text edits may share its round.
+            let layout = |course: &Value| {
+                course["lessons"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|l| {
+                        (
+                            l["id"].clone(),
+                            l["exercises"]
+                                .as_array()
+                                .into_iter()
+                                .flatten()
+                                .map(|q| q["id"].clone())
+                                .collect::<Vec<_>>(),
+                        )
+                    })
+                    .collect::<Vec<_>>()
+            };
+            if layout(old) != layout(next) {
+                blockers.push(json!({"reason":"english_training_order_changed"}));
+            }
+        }
+        if let Some(s) = &active {
+            // Reviews and sourced notebook excerpts need their original round material.
+            let pinned: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM submissions a JOIN exercises e ON e.id=a.exercise_id JOIN lessons l ON l.id=e.lesson_id WHERE l.course_id=?1 AND (a.study_session_id=?2 OR (a.study_session_id IS NULL AND ?3)) AND a.status<>'DRAFT') OR EXISTS(SELECT 1 FROM plan_notebook_sources WHERE json_extract(data_json,'$.source_study_id')=?2) OR EXISTS(SELECT 1 FROM plan_notebooks n, json_each(n.blocks_json) b WHERE n.format_version=1 AND json_extract(b.value,'$.source_study_id')=?2)", params![id,s.id,s.revision==1], |r|r.get(0))?;
+            if pinned {
+                blockers.push(json!({"reason":"round_has_frozen_evidence"}));
+            }
+
+            if s.snapshot["course"]["content_revision"]
+                .as_i64()
+                .unwrap_or(1)
+                != expected
+            {
+                blockers.push(json!({"reason":"round_already_on_older_material"}));
+            }
+            if s.reading_completed && old_lessons != new_lessons {
+                blockers.push(json!({"reason":"completed_reading_scope_changed"}));
+            }
+        }
+        for lesson in next["lessons"].as_array().unwrap() {
+            let lid = lesson["id"].as_str().unwrap();
+            let Some(previous) = by_id.get(lid) else {
+                continue;
+            };
+            for q in lesson["exercises"].as_array().into_iter().flatten() {
+                let previous_q = previous["exercises"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .find(|v| v["id"] == q["id"]);
+                if previous_q.is_none_or(|old| old == q) {
+                    continue;
+                }
+                let key = format!("{lid}:{}", q["id"].as_str().unwrap());
+                let uid = state.mapping["exercises"][&key]
+                    .as_str()
+                    .ok_or_else(|| StorageError::new("COURSE_SOURCE_CONFLICT"))?;
+                let has_evidence: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM submissions WHERE exercise_id=?1 AND (study_session_id=?2 OR (study_session_id IS NULL AND ?3))) OR EXISTS(SELECT 1 FROM course_reference_views WHERE exercise_id=?1 AND study_session_id=?2)",params![uid,session,active.as_ref().is_none_or(|s|s.revision==1)],|r|r.get(0))?;
+                let group = |spec: &Value| {
+                    matches!(
+                        spec["type"].as_str(),
+                        Some("READING_GROUP" | "LISTENING_GROUP")
+                    )
+                };
+                if has_evidence
+                    || state.course["learning_mode"] == "english"
+                    || previous_q.is_some_and(group)
+                    || group(q)
+                {
+                    blockers
+                        .push(json!({"reason":"exercise_requires_frozen_version","exercise":key}));
+                } else {
+                    // A still-open editor must not save an old response against a revised prompt.
+                    replace_ids.push(key);
+                }
+            }
+        }
+    }
+    let reset_guard = if materially_changed && policy == ProgressPolicy::Reset {
+        lifecycle::publication_guard(db, root, id)?
+    } else {
+        Value::Null
+    };
+    let preview = JsonFingerprint::Ascii.hash(&json!({"old":old,"new":next,"mapping":state.mapping,"course_id":id,"expected_revision":expected,"policy":policy.name(),"session":session,"blockers":blockers,"replace":replace_ids,"reset_guard":reset_guard}));
     Ok(
         json!({"course_id":id,"expected_revision":expected,"new_revision":new_revision,"content_hash":content_hash,
         "added_lessons":new_lessons.difference(&old_lessons).collect::<Vec<_>>(),"removed_lessons":old_lessons.difference(&new_lessons).collect::<Vec<_>>(),
         "added_exercises":new_ex.difference(&old_ex).collect::<Vec<_>>(),"removed_exercises":old_ex.difference(&new_ex).collect::<Vec<_>>(),
-        "changed_lessons":changed,"order_changed":old_order!=new_order,"affected_study_rounds":rounds,"historical_entities_retained":true,
-        "material_changed":materially_changed,"reset_current_learning":materially_changed,"preview_hash":preview}),
+        "changed_lessons":changed,"order_changed":old_order!=new_order,"historical_and_current_round_count":rounds,"affected_study_rounds":if policy==ProgressPolicy::Reset && materially_changed {unsealed + i64::from(legacy)} else {i64::from(session.is_some() && materially_changed && blockers.is_empty())},"historical_entities_retained":true,
+        "material_changed":materially_changed,"progress_policy":policy.name(),"can_apply":blockers.is_empty(),"preserve_conflicts":blockers,"revised_exercise_ids":replace_ids,"active_study_session":session,"reset_current_learning":materially_changed && policy==ProgressPolicy::Reset && (unsealed>0 || legacy),"preview_hash":preview}),
     )
 }
 
@@ -222,6 +323,7 @@ pub(crate) struct Change<'a> {
     pub package: &'a Value,
     pub content_hash: &'a str,
     pub expected: i64,
+    pub policy: ProgressPolicy,
 }
 
 impl Change<'_> {
@@ -234,6 +336,8 @@ impl Change<'_> {
     pub(crate) fn preview(&self, db: &Connection, root: &Path) -> Result<Value, StorageError> {
         check(
             db,
+            root,
+            self.policy,
             &self.read(db, root)?,
             self.package,
             self.content_hash,
@@ -250,7 +354,7 @@ impl Change<'_> {
     ) -> Result<Value, StorageError> {
         validate_key(key)?;
         let id = self.id;
-        let request_hash = JsonFingerprint::Ascii.hash(&json!({"course_id":id,"data":self.package,"expected_revision":self.expected,"preview_hash":token}));
+        let request_hash = JsonFingerprint::Ascii.hash(&json!({"course_id":id,"data":self.package,"expected_revision":self.expected,"preview_hash":token,"policy":self.policy.name()}));
         if let Some(receipt) = db.query_row("SELECT operation,payload_hash,result_json FROM course_write_receipts WHERE idempotency_key=?",
             [key], |r|Ok(StoredReceipt {operation:r.get(0)?,payload_hash:r.get(1)?,result_json:r.get(2)?})).optional()? {
             return receipt.replay(Some(NOOP),&request_hash);
@@ -272,9 +376,20 @@ impl Change<'_> {
             return receipt.replay(None, &request_hash);
         }
         let mut current = self.read(db, root)?;
-        let checked = check(db, &current, self.package, self.content_hash, self.expected)?;
+        let checked = check(
+            db,
+            root,
+            self.policy,
+            &current,
+            self.package,
+            self.content_hash,
+            self.expected,
+        )?;
         if checked["preview_hash"] != token {
             return Err(StorageError::new("PREVIEW_CHANGED"));
+        }
+        if checked["can_apply"] != true {
+            return Err(StorageError::new("COURSE_PROGRESS_CONFLICT"));
         }
         if checked["material_changed"] == false {
             let receipt = json!({"ok":true,"course_id":id,"revision":self.expected,"content_hash":self.content_hash,
@@ -283,7 +398,9 @@ impl Change<'_> {
                 params![Uuid::new_v4().to_string(),id,key,NOOP,request_hash,receipt.to_string()])?;
             return Ok(receipt);
         }
-        material::preserve_legacy_round(db, root, id, key)?;
+        if self.policy == ProgressPolicy::Reset {
+            material::preserve_legacy_round(db, root, id, key)?;
+        }
         let next = checked["new_revision"].as_i64().unwrap();
         let fields = CourseFields::from_package(self.package);
         let changed = db.execute("UPDATE courses SET version=?,title=?,summary=?,subject=?,difficulty=?,learning_mode=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=?",
@@ -296,6 +413,12 @@ impl Change<'_> {
             current.content.to_string(),current.mapping.to_string(),JsonFingerprint::Ascii.hash(&current.content)])?;
         db.execute("UPDATE lessons SET included=0 WHERE course_id=?", [id])?;
         db.execute("UPDATE exercises SET included=0 WHERE lesson_id IN (SELECT id FROM lessons WHERE course_id=?)",[id])?;
+        for key in checked["revised_exercise_ids"].as_array().unwrap() {
+            current.mapping["exercises"]
+                .as_object_mut()
+                .unwrap()
+                .remove(key.as_str().unwrap());
+        }
         store::write_package_lessons(
             db,
             root,
@@ -305,13 +428,23 @@ impl Change<'_> {
             next,
             &mut current.mapping,
         )?;
-        let sealed = material::seal_current(
-            db,
-            id,
-            &format!("课程修订{next}发布，按用户决定重置学习状态"),
-        )?;
+        let sealed = if self.policy == ProgressPolicy::Reset {
+            material::seal_current(
+                db,
+                id,
+                &format!("课程修订{next}发布，按用户决定重置学习状态"),
+            )?
+        } else {
+            if let Some(session) = checked["active_study_session"].as_str() {
+                let round = study_sessions::require(db, session, Some(id), true)?;
+                let plan = round.snapshot["course"]["plan_line_id"].as_str();
+                let (snapshot, hash) = material::capture(db, root, id, plan)?;
+                db.execute("UPDATE course_study_sessions SET snapshot_json=?, content_hash=?, version=version+1, updated_at=CURRENT_TIMESTAMP WHERE id=?", params![JsonFingerprint::Utf8.serialize(&snapshot),hash,session])?;
+            }
+            Vec::new()
+        };
         let reset = !sealed.is_empty();
-        let receipt = json!({"ok":true,"course_id":id,"revision":next,"content_hash":self.content_hash,"historical_rounds_unchanged":!reset,"learning_state_reset":reset,"reset_study_sessions":sealed});
+        let receipt = json!({"ok":true,"course_id":id,"revision":next,"content_hash":self.content_hash,"historical_rounds_unchanged":!reset,"learning_state_reset":reset,"reset_study_sessions":sealed,"progress_policy":self.policy.name(),"updated_study_session":if self.policy==ProgressPolicy::Preserve { &checked["active_study_session"] } else { &Value::Null }});
         db.execute("INSERT INTO course_revisions(id,course_id,number,package_json,mapping_json,content_hash,idempotency_key,request_hash,result_json) VALUES(?,?,?,?,?,?,?,?,?)",
             params![Uuid::new_v4().to_string(),id,next,self.package.to_string(),current.mapping.to_string(),self.content_hash,key,request_hash,receipt.to_string()])?;
         let state = if reset { "已重置" } else { "不变" };

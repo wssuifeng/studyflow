@@ -103,6 +103,14 @@ fn inventory(db: &Connection, root: &Path, course: &str) -> Result<ResetInventor
     })
 }
 
+pub(crate) fn publication_guard(
+    db: &Connection,
+    root: &Path,
+    course: &str,
+) -> Result<Value, StorageError> {
+    Ok(inventory(db, root, course)?.preview["state_hash"].clone())
+}
+
 pub fn reset_preview(workspace: &Workspace, course: &str) -> Result<Value, StorageError> {
     workspace
         .read_consistent(|db| Ok(inventory(db, &workspace.settings().workspace, course)?.preview))

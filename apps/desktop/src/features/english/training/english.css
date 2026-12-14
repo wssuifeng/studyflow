@@ -235,3 +235,55 @@ button.english-save-status.is-problem{border:0;background:none;padding:0;color:v
 .english-specialty-actions { margin-top: 20px; }
 
 .english-drawer.focused-practice-directory { overflow-y: auto; }
+
+/* Focus layouts: let the listening transport claim a full row before its
+   secondary actions on narrow windows, and keep header/footer controls from
+   squeezing the task surface. */
+@media (max-width: 700px) {
+  .english-training-header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .english-header-title {
+    gap: 6px;
+  }
+  .english-header-tools {
+    gap: 4px;
+  }
+  .english-header-tools > button:not(.english-icon-button) {
+    padding-inline: 8px;
+  }
+  .english-training-footer {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .english-shortcuts {
+    justify-content: flex-start;
+    gap: 4px 8px;
+  }
+  .english-learning .english-specialty .listening-controls audio {
+    flex: 1 1 100%;
+    min-inline-size: 100%;
+  }
+  .english-main-actions {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 320px);
+  }
+  .english-main-actions > .primary-button {
+    grid-column: 1;
+  }
+}
+
+@media (max-height: 640px) {
+  .english-training-header {
+    min-height: 52px;
+    padding-block: 6px;
+  }
+  .english-stage {
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .english-training-footer {
+    padding-block: 6px;
+  }
+}

@@ -25,7 +25,7 @@ pub(crate) struct Round {
     resume_lesson: Option<String>,
     pub(super) version: i64,
     pub(crate) abandoned: Option<String>,
-    pub(super) reading_completed: bool,
+    pub(crate) reading_completed: bool,
 }
 
 const COLUMNS: &str = "id,course_id,revision,snapshot_json,content_hash,progress_json,resume_lesson_id,version,abandoned_at,reading_completed";

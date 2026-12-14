@@ -90,14 +90,56 @@ function submit() {
 </template>
 
 <style scoped>
-.writing-workspace { max-height: var(--study-height, 80vh); min-width: 0; overflow: auto; padding: clamp(16px, 3vw, 36px); color: var(--theme-text-primary); background: var(--theme-surface-panel); }
+.writing-workspace {
+  max-height: var(--study-height, 80vh);
+  min-width: 0;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 36px);
+  color: var(--theme-text-primary);
+  background: var(--theme-surface-panel);
+}
 .writing-workspace.in-training { max-height: none; overflow: visible; padding: 0; background: transparent; }
-.writing-prompt, .writing-copy { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
-.writing-prompt { margin-block: 8px 0; max-width: 70ch; }
-.writing-editor, .writing-feedback { margin: 18px 0 0; max-width: 76ch; }
-.writing-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-block: 8px; }
+.writing-workspace > header > h3 { margin: 8px 0 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.writing-topic {
+  max-inline-size: 88ch;
+  margin-block: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 10px;
+  background: var(--theme-surface-raised);
+}
+.writing-topic > summary { cursor: pointer; font-weight: 650; line-height: 1.5; }
+.writing-topic[open] > summary { margin-block-end: 10px; }
+.writing-prompt, .writing-copy { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.72; }
+.writing-prompt { max-width: 70ch; margin-block: 8px 0; }
+.writing-topic ul { padding-inline-start: 1.35rem; line-height: 1.65; }
+.writing-editor, .writing-feedback { width: min(100%, 84ch); max-width: 100%; margin: 18px 0 0; }
+.writing-editor { padding-block-start: 14px; border-block-start: 1px solid var(--theme-border-subtle); }
+.writing-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding-block: 8px; }
+.writing-tools > label { font-weight: 650; }
 .writing-tools .muted { margin-inline-end: auto; font-variant-numeric: tabular-nums; }
-.writing-editor textarea { width: 100%; display: block; min-height: clamp(190px, 34vh, 340px); resize: vertical; padding: 14px 16px; border: 1px solid var(--theme-border-subtle); border-radius: 8px; color: inherit; background: var(--theme-surface-input); font: inherit; line-height: 1.75; }
-.writing-copy { padding: 16px; border: 1px solid var(--theme-border-subtle); border-radius: 8px; font: inherit; }
-.writing-review { padding-block: 12px; border-top: 1px solid var(--theme-border-subtle); overflow-wrap: anywhere; }
+.writing-editor textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: clamp(220px, 36vh, 360px);
+  resize: vertical;
+  padding: 16px 18px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--theme-surface-input);
+  font: inherit;
+  line-height: 1.78;
+}
+.writing-editor textarea:focus-visible { border-color: var(--theme-accent-primary); }
+.writing-editor textarea:read-only { background: var(--theme-surface-raised); }
+.writing-feedback { padding-block-start: 12px; border-block-start: 1px solid var(--theme-border-subtle); }
+.writing-feedback .writing-tools { align-items: baseline; }
+.writing-feedback h4 { margin: 0; line-height: 1.45; }
+.writing-copy { padding: 16px; border: 1px solid var(--theme-border-subtle); border-radius: 8px; background: var(--theme-surface-raised); font: inherit; }
+.writing-review { padding-block: 14px; border-top: 1px solid var(--theme-border-subtle); overflow-wrap: anywhere; }
+.writing-review h5 { margin-block: 0 8px; }
 </style>
