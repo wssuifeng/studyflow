@@ -27,6 +27,8 @@ function apply(theme: Theme) {
   root.dataset.themeSound = theme.sound_profile
   root.style.colorScheme = theme.appearance
   for (const token of Object.keys(TOKEN_PROPERTIES) as ThemeToken[]) root.style.setProperty(TOKEN_PROPERTIES[token], theme.tokens[token])
+  // 浏览器/窗口 chrome 的 theme-color 跟随当前主题画布，避免静态深色 meta 与浅色壳脱节。
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.tokens['surface.canvas'])
   // 展示包（布局/几何/排版/素材）在同一入口应用；只改呈现，不重挂组件。
   rememberTheme(theme)
 }

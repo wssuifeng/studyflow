@@ -3,7 +3,6 @@
   --paper:var(--theme-surface-panel); --ink:var(--theme-text-primary); --muted:var(--theme-text-muted);
   --line:var(--theme-border-subtle); --accent:var(--theme-accent-primary);
   --accent-dark:var(--theme-accent-strong); --accent-soft:var(--theme-accent-soft); --teal:var(--theme-status-success);
-  --shadow:0 12px 38px color-mix(in srgb,var(--theme-shadow-ink) 7%,transparent);
   --sf-bg-base:var(--theme-surface-panel); --sf-bg-layer-1:var(--theme-surface-canvas); --sf-bg-layer-2:var(--theme-surface-raised);
   --sf-border-l1:var(--theme-border-subtle); --sf-border-l2:var(--theme-border-strong);
   --sf-label-primary:var(--theme-text-primary); --sf-label-secondary:var(--theme-text-secondary); --sf-label-tertiary:var(--theme-text-muted);

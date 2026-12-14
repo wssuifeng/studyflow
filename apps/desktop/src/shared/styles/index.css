@@ -1,4 +1,5 @@
 /* Ordered style composition: keep baseline, desktop refinements and accessibility in source order. */
+@import "./tokens.css";
 @import "./base.css";
 @import "../../app/styles/shell.css";
 @import "../../features/console/styles/focus.css";

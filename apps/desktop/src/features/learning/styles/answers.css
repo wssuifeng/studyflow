@@ -1,4 +1,4 @@
-.course-answer-sheet { background:var(--theme-surface-panel); border-radius:12px; padding:29px 32px 0; }
+.course-answer-sheet { background:var(--theme-surface-panel); border-radius:var(--sf-radius-lg); padding:var(--sf-space-7) var(--sf-space-8) 0; }
 .answer-sheet-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:20px; }
 .answer-sheet-heading h3 { font-size:20px; font-weight:600; margin:5px 0 8px; }
 .answer-sheet-heading .muted { font-size:12px; }
@@ -15,8 +15,8 @@
 .question-requirements p { padding:9px 14px; margin-top:9px; background:var(--theme-status-info-soft); border-left:2px solid var(--theme-border-subtle); white-space:pre-wrap; }
 .answer-label { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:550; color:var(--theme-accent-primary); margin:19px 0 10px; }
 .answer-label span { font-size:10px; font-weight:400; color:var(--theme-text-muted); }
-.answer-question textarea { width:100%; min-height:150px; background:var(--theme-surface-input); border:1px solid var(--theme-border-subtle); border-radius:9px; padding:14px 16px; resize:vertical; color:var(--theme-text-secondary); font-size:14px; line-height:1.8; transition:border-color .18s,box-shadow .18s; }
-.answer-question textarea:focus { border-color:var(--theme-focus-ring); outline:0; box-shadow:0 0 0 3px var(--theme-shadow-ink); background:var(--theme-surface-input); }
+.answer-question textarea { width:100%; min-height:150px; background:var(--theme-surface-input); border:1px solid var(--theme-border-subtle); border-radius:var(--sf-radius-md); padding:var(--sf-space-3) var(--sf-space-4); resize:vertical; color:var(--theme-text-secondary); font-size:14px; line-height:1.8; transition:border-color var(--sf-control-duration),box-shadow var(--sf-control-duration); }
+.answer-question textarea:focus { border-color:var(--theme-focus-ring); outline:0; box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-accent-primary) 14%,transparent); background:var(--theme-surface-input); }
 .answer-question textarea::placeholder { color:var(--theme-text-muted); font-size:12px; }
 .inline-feedback { margin:18px 0 12px; }
 .inline-feedback details summary { cursor:pointer; color:var(--theme-text-muted); font-size:11px; margin-bottom:10px; }
@@ -29,13 +29,13 @@
 .review-next-action { color:var(--theme-accent-primary); font-size:12px; margin-top:14px; }
 .waiting-note { font-size:12px; color:var(--theme-text-muted); padding:11px 0; }
 .history-link { font-size:10px; opacity:.85; }
-.course-write-bar { position:sticky; bottom:18px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:17px 20px; margin:5px -15px 18px; background:color-mix(in srgb,var(--theme-surface-panel) 96.08%,transparent); backdrop-filter:blur(12px); border:1px solid var(--theme-border-subtle); box-shadow:0 7px 27px color-mix(in srgb,var(--theme-shadow-ink) 7.06%,transparent); border-radius:11px; }
+.course-write-bar { position:sticky; bottom:18px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:var(--sf-space-5); padding:var(--sf-space-4) var(--sf-space-5); margin:5px -15px 18px; background:color-mix(in srgb,var(--theme-surface-panel) 96.08%,transparent); backdrop-filter:blur(12px); border:1px solid var(--theme-border-subtle); box-shadow:var(--sf-shadow-2); border-radius:var(--sf-radius-md); }
 .write-status { display:grid; gap:5px; }
 .write-status strong { font-size:12px; color:var(--theme-text-secondary); font-weight:550; }
 .write-status span { font-size:10px; color:var(--theme-text-muted); }
 .write-buttons { display:flex; gap:10px; }
 .write-buttons button { font-size:12px; padding:11px 15px; }
-.recovery-note { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-size:12px; padding:14px 17px; margin:15px 0; background:var(--theme-accent-soft); border-radius:9px; color:var(--theme-accent-primary); }
+.recovery-note { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sf-space-3); font-size:12px; padding:var(--sf-space-3) var(--sf-space-4); margin:var(--sf-space-4) 0; background:var(--theme-accent-soft); border-radius:var(--sf-radius-md); color:var(--theme-accent-primary); }
 .recovery-note>span { flex:1; min-width:200px; }
 .recovery-note button { font-size:11px; padding:8px 12px; }
 

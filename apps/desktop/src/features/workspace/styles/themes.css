@@ -1,7 +1,7 @@
 .theme-settings-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
-.theme-settings-heading h3 {margin-bottom:8px}.theme-current-label {flex:none;padding:6px 9px;border-radius:5px;background:var(--theme-accent-soft);color:var(--theme-accent-primary);font-size:11px}
-.theme-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.theme-option {display:flex;flex-direction:column;gap:12px;text-align:left;padding:12px;border:1px solid var(--theme-border-subtle);border-radius:10px;background:var(--theme-surface-panel);color:var(--theme-text-primary)}
+.theme-settings-heading h3 {margin-bottom:var(--sf-space-2)}.theme-current-label {flex:none;padding:var(--sf-space-1) var(--sf-space-2);border-radius:var(--sf-radius-xs);background:var(--theme-accent-soft);color:var(--theme-accent-primary);font-size:11px}
+.theme-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sf-space-4)}
+.theme-option {display:flex;flex-direction:column;gap:var(--sf-space-3);text-align:left;padding:var(--sf-space-3);border:1px solid var(--theme-border-subtle);border-radius:var(--sf-radius-lg);background:var(--theme-surface-panel);color:var(--theme-text-primary)}
 .theme-option:hover {border-color:var(--theme-border-strong);background:var(--theme-surface-hover)}
 .theme-option.selected {border-color:var(--theme-accent-primary);box-shadow:inset 0 0 0 1px var(--theme-accent-primary)}
 .theme-option:active {transform:translateY(1px)}
@@ -19,7 +19,7 @@
 .theme-option-row {display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px}
 .theme-option-label {font-size:12px;color:var(--theme-text-secondary)}
 .theme-chip-row {display:flex;flex-wrap:wrap;gap:8px}
-.theme-chip {padding:7px 11px;border:1px solid var(--theme-border-subtle);border-radius:6px;background:var(--theme-surface-panel);color:var(--theme-text-secondary);font-size:12px}
+.theme-chip {padding:var(--sf-space-2) var(--sf-space-3);border:1px solid var(--theme-border-subtle);border-radius:var(--sf-radius-sm);background:var(--theme-surface-panel);color:var(--theme-text-secondary);font-size:12px}
 .theme-chip:hover {border-color:var(--theme-border-strong);background:var(--theme-surface-hover)}
 .theme-chip.selected {border-color:var(--theme-accent-primary);color:var(--theme-accent-primary);box-shadow:inset 0 0 0 1px var(--theme-accent-primary)}
 .theme-chip:active {transform:translateY(1px)}

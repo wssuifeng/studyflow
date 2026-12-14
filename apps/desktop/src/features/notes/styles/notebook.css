@@ -2,18 +2,18 @@
 .notebook-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;}
 .notebook-kicker {font-size:10px;color:var(--sf-label-secondary);letter-spacing:.6px;}
 .notebook-heading h3 {font-size:16px;font-weight:650;margin-top:5px;line-height:1.6;}
-.notebook-action {font-size:11px;white-space:nowrap;padding:6px 9px;border-radius:5px;background:var(--sf-bg-layer-2);color:var(--sf-brand);}
+.notebook-action {font-size:11px;white-space:nowrap;padding:6px 9px;border-radius:var(--sf-radius-sm);background:var(--sf-bg-layer-2);color:var(--sf-brand);}
 .notebook-action:hover {background:var(--sf-active);}
 .notebook-scope {display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--sf-border-l1);font-size:10px;color:var(--sf-label-secondary);}
 .notebook-scope select {max-width:65%;padding:5px;border:0;background:transparent;font-size:11px;color:var(--sf-label-primary);}
-.notebook-alert {font-size:12px;padding:12px 14px;margin:14px 0;background:var(--sf-caution-bg);color:var(--sf-caution-ink);border-left:2px solid currentColor;}
+.notebook-alert {font-size:12px;padding:var(--sf-space-3) var(--sf-space-4);margin:14px 0;background:var(--sf-caution-bg);color:var(--sf-caution-ink);border-left:2px solid currentColor;}
 .notebook-alert .text-button {font-size:11px;margin-right:12px;color:inherit;}
-.notebook-empty {padding:35px 0;line-height:1.8;color:var(--sf-label-secondary);font-size:12px;}
+.notebook-empty {padding:var(--sf-space-8) 0;line-height:1.8;color:var(--sf-label-secondary);font-size:12px;}
 .notebook-empty>span {font-size:14px;color:var(--sf-label-primary);}
 .notebook-empty p {margin:12px 0;max-width:42ch;}
 .notebook-block {padding:19px 0 14px;border-bottom:1px solid var(--sf-border-l1);}
 .notebook-block>header {display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--sf-label-tertiary);margin-bottom:9px;}
-.notebook-block>header button {width:22px;height:22px;border-radius:4px;background:transparent;color:var(--sf-label-tertiary);}
+.notebook-block>header button {width:22px;height:22px;border-radius:var(--sf-radius-xs);background:transparent;color:var(--sf-label-tertiary);}
 .notebook-block>header button:hover {background:var(--sf-hover);color:var(--sf-label-primary);}
 .notebook-quote {margin:0 0 10px;padding:10px 12px;border-left:2px solid var(--sf-brand);background:var(--sf-bg-layer-1);font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;}
 .notebook-quote footer {font-size:10px;color:var(--sf-label-secondary);margin-top:8px;line-height:1.5;}
@@ -23,10 +23,10 @@
 .notebook-editor:focus-visible {outline:1px solid var(--sf-focus-ring);outline-offset:4px;}
 .notebook-link {font-size:10px;color:var(--sf-label-tertiary);margin-top:10px;}
 .notebook-link summary {cursor:pointer;}
-.notebook-link button {padding:5px 7px;margin-top:7px;margin-right:5px;background:var(--sf-bg-layer-1);color:var(--sf-label-secondary);border-radius:4px;font-size:10px;}
+.notebook-link button {padding:5px 7px;margin-top:7px;margin-right:5px;background:var(--sf-bg-layer-1);color:var(--sf-label-secondary);border-radius:var(--sf-radius-xs);font-size:10px;}
 .notebook-add-line {width:100%;padding:12px 0;background:transparent;color:var(--sf-brand);text-align:left;font-size:11px;}
 .plan-view-tabs {display:flex;gap:4px;border-bottom:1px solid var(--sf-border-l1);margin:26px 0 24px;}
-.plan-view-tabs button {padding:9px 15px;border-radius:5px 5px 0 0;background:transparent;color:var(--sf-label-secondary);font-size:13px;}
+.plan-view-tabs button {padding:9px 15px;border-radius:var(--sf-radius-sm) var(--sf-radius-sm) 0 0;background:transparent;color:var(--sf-label-secondary);font-size:13px;}
 .plan-view-tabs button.selected {background:var(--sf-active);color:var(--sf-label-primary);}
 .plan-notebook-view {max-width:900px;padding:8px 0 32px;}
 .plan-notebook-view .notebook-editor {font-size:15px;}
@@ -42,15 +42,15 @@
 .notebook-heading{align-items:flex-start;margin-bottom:13px}
 .notebook-heading h3{font-size:17px;line-height:1.4;letter-spacing:-.2px}
 .notebook-subtitle{margin-top:5px;color:var(--sf-label-secondary);font-size:10px;line-height:1.6}
-.notebook-action{border:1px solid color-mix(in srgb,var(--sf-brand) 20%,var(--sf-border-l1));font-weight:600;transition:background .15s,border-color .15s,transform .15s}
+.notebook-action{border:1px solid color-mix(in srgb,var(--sf-brand) 20%,var(--sf-border-l1));font-weight:600;transition:background-color var(--sf-control-duration),border-color var(--sf-control-duration),transform var(--sf-control-duration)}
 .notebook-action:hover:not(:disabled){border-color:var(--sf-brand);transform:translateY(-1px)}
 .notebook-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--sf-border-l1);border-bottom:1px solid var(--sf-border-l1)}
 .notebook-scope-tabs{display:flex;gap:3px;min-width:0}
-.notebook-scope-tabs button{padding:6px 8px;border-radius:5px;background:transparent;color:var(--sf-label-secondary);font-size:10px;white-space:nowrap}
+.notebook-scope-tabs button{padding:6px 8px;border-radius:var(--sf-radius-sm);background:transparent;color:var(--sf-label-secondary);font-size:10px;white-space:nowrap}
 .notebook-scope-tabs button:hover{background:var(--sf-hover);color:var(--sf-label-primary)}
 .notebook-scope-tabs button.selected{background:var(--sf-active);color:var(--sf-brand);font-weight:600}
 .notebook-actions{display:flex;align-items:center;gap:8px;min-width:0}
-.notebook-search{display:flex;align-items:center;gap:4px;min-width:86px;border:1px solid var(--sf-border-l1);border-radius:5px;padding:4px 6px;color:var(--sf-label-tertiary)}
+.notebook-search{display:flex;align-items:center;gap:4px;min-width:86px;border:1px solid var(--sf-border-l1);border-radius:var(--sf-radius-sm);padding:4px 6px;color:var(--sf-label-tertiary)}
 .notebook-search input{width:88px;border:0;outline:0;background:transparent;color:var(--sf-label-primary);font-size:10px}
 .notebook-search input::placeholder{color:var(--sf-label-tertiary)}
 .notebook-actions .text-button{font-size:10px;white-space:nowrap}
