@@ -2,11 +2,11 @@
 
 把课程阅读、练习作答、连续笔记和英语训练放在同一个本地学习工作台里；外部 Agent 通过 CLI 编写课程与批改反馈，桌面端负责学习和记录。
 
-**个人项目 · Vue 3 + Tauri + Rust · 源码版本 1.8.33**
+**个人项目 · Vue 3 + Tauri + Rust · 源码版本 1.8.34**
 
 项目使用 AI 编码工具开发与迭代。桌面端、CLI 与 Engine 共用 Rust Core 和本地 SQLite 工作区。
 
-[下载 Windows 安装包](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.33) · [源码运行](#源码运行) · [版本记录](docs/70_部署运行/源码与安装包对应表.md) · [Agent 接入](#外部-agent-怎样接入) · [Rust 迁移验证](docs/40_开发实施/2026-11-21-全Rust后端替换实施计划.md#8-换模型执行与续接)
+[下载 Windows 安装包](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.34) · [源码运行](#源码运行) · [版本记录](docs/70_部署运行/源码与安装包对应表.md) · [Agent 接入](#外部-agent-怎样接入) · [Rust 迁移验证](docs/40_开发实施/2026-11-21-全Rust后端替换实施计划.md#8-换模型执行与续接)
 
 ## 从阅读到反馈
 
@@ -93,6 +93,13 @@ npm --prefix apps/desktop run tauri -- dev
 许可证沿用仓库现状；本轮不新增许可证。
 
 ## 更新记录
+
+### 1.8.34（2026-12-15）
+
+- 调整三套主题、计划列表和窄窗口布局，保留错题列表的翻页重试与保存提示。
+- 返回课程时，等独立笔记窗加载完成后才能点击「放回侧栏」，避免误报保存失败。
+- 收起侧栏后立即滚动正文，不再被稍后的布局恢复拉回旧位置。
+- [下载 Windows x64 MSI](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.34) · [校验信息](docs/70_部署运行/源码与安装包对应表.md)
 
 ### 1.8.33（2026-12-14）
 

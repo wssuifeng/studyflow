@@ -1,5 +1,7 @@
 # AGENTS.md · StudyFlow
 
+> **2026-12-15 交接**　[Windows x64 MSI](https://github.com/wssuifeng/studyflow/releases/tag/v1.8.34) 与[源码标签](https://github.com/wssuifeng/studyflow/tree/v1.8.34) 对应 1.8.34。[构建与回归记录](docs/40_开发实施/2026-12-15-1.8.34桌面UI候选安装包与原生回归.md) 涵盖主线 UI 和两项原生修正。先看[总控](docs/00_总控.md)及[开发中控](docs/40_开发实施/_中控.md)。本机已安装，40 项文件核验一致，用户确认可用。使用 Agent 时只从桌面「设置 → Agent 接入」复制安装入口，仓库 Skill 仅供打包，不同步公共副本。以下版本记录仅供历史回溯。
+
 > **2026-11-21 架构交接**　1.8.28 是 Tauri + Vue、单一 Rust Core、原生 CLI/Engine、SQLite 的首个 Windows x64 en-US MSI 候选。已完成 W0.1–W6.2，W6.3 解包与旧数据预检通过，实际首装与覆盖待隔离 Windows VM。1.8.27 为 Python 后端安装基线，旧条目用于核对历史实现。续接按[总控](docs/00_总控.md)和[正式实施计划](docs/40_开发实施/2026-11-21-全Rust后端替换实施计划.md)第 8 节。旧源归档见[索引](docs/archive/python-runtime-20261121/INDEX.md)。
 
 > 2026-11-10 仓库维护：现有源码增量已按主题整理，App/Core 1.8.18，Skill 2.9.13；新增 README 和源码/安装包版本表。本轮验证与未覆盖范围见 `docs/40_开发实施/2026-11-10-仓库收口与验证记录.md`（路径相对仓库根目录）。原安装版、公共 Skill、真实数据及业务验收阶段未推进。

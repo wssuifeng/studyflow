@@ -95,6 +95,9 @@ def main(desktop, workspace, evidence):
                 marker = page.get_by_text('滚动验证段落 31。', exact=True)
                 marker.scroll_into_view_if_needed()
                 expect(marker).to_be_in_viewport()
+                # The marker must stay in view beyond the delayed dock-position restore.
+                page.wait_for_timeout(350)
+                expect(marker).to_be_in_viewport()
                 page.screenshot(path=str(evidence / f'{theme_id}.png'))
                 checks.append(f'{theme_id}: keyboard navigation, both panels, long document scroll')
                 page.evaluate('location.hash = "/settings"')
@@ -156,8 +159,23 @@ def main(desktop, workspace, evidence):
             page.get_by_label('导入主题配置文件').set_input_files(path)
             expect(page.locator('html')).to_have_attribute('data-theme-id', theme['id'])
             expect(notes.locator('html')).to_have_attribute('data-theme-id', theme['id'])
+            # A course switch can remount the notebook between two Playwright calls.
+            # Observe the entire transition, not just the final enabled state.
+            put_back = notes.get_by_role('button', name='放回侧栏 ↙', exact=True)
+            docking_watch = put_back.evaluate_handle('''button => {
+                let premature = false;
+                const observer = new MutationObserver(() => {
+                    if (document.querySelector('.native-tool-session .loading-state') && !button.disabled) {
+                        premature = true;
+                    }
+                });
+                observer.observe(document.body, {childList: true, subtree: true, attributes: true});
+                return () => { observer.disconnect(); return premature; };
+            }''')
             show_course(page, first, 'Native theory shell')
-            notes.get_by_role('button', name='放回侧栏 ↙', exact=True).click()
+            expect(put_back).to_be_enabled()
+            assert not docking_watch.evaluate('finish => finish()'), 'Docking enabled while the tool session was loading'
+            put_back.click()
             editor = page.get_by_role('textbox', name='连续笔记编辑器', exact=True)
             expect(editor).to_have_attribute('contenteditable', 'true')
             expect(editor).to_contain_text('独立窗已保存标记。')

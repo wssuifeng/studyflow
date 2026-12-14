@@ -73,7 +73,7 @@ onBeforeUnmount(()=>{disposed=true;remove.forEach(off=>off())})
 </script>
 <template>
  <section class="native-tool-window">
-  <div class="native-tool-strip"><strong>{{toolTabs.find(t=>t.id===tool)?.label}}</strong><span>跟随主窗课程 · 同一轮学习</span><button class="text-button" @click="putBack">放回侧栏 ↙</button></div>
+  <div class="native-tool-strip"><strong>{{toolTabs.find(t=>t.id===tool)?.label}}</strong><span>跟随主窗课程 · 同一轮学习</span><button class="text-button" :disabled="loading || session?.loading" @click="putBack">放回侧栏 ↙</button></div>
   <div v-if="loading" class="loading-state">正在连接主窗口…</div>
   <div v-else-if="failed||!context" class="error-state"><p>未找到工具上下文。请从主窗口的标签重新打开。</p><button class="text-button" @click="putBack">关闭此窗口</button></div>
   <div v-if="nextContext" class="notebook-alert"><p>主窗口已切换课程。请先处理此窗口未保存的内容，旧内容没有丢弃。</p><button class="text-button" @click="follow(nextContext)">保存后跟随新课程</button><button class="text-button" @click="session?.exportUnsaved()">导出未保存内容</button></div>

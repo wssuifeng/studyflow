@@ -423,7 +423,22 @@ function savePosition(complete = false): Promise<boolean> {
   })
 }
 
-function onScroll() {updateActiveHeading();if(restoringReadingScroll.value)return;if(ready.value&&body.value?.getClientRects().length){readingScrollTop.value=body.value.scrollTop;clearTimeout(timer); timer=setTimeout(()=>savePosition(),750)}}
+function onScroll() {
+  updateActiveHeading()
+  const reader = body.value
+  if (!ready.value || !reader?.getClientRects().length) return
+  const pending = pendingReadingScroll.value
+  if (pending !== null) {
+    // Ignore the restore's own scroll event, including clamping and fractional DPI.
+    // A newer scroll must win over both the next frame and the delayed restore.
+    const reachable = Math.min(pending, Math.max(0, reader.scrollHeight - reader.clientHeight))
+    if (Math.abs(reader.scrollTop - reachable) > 1) cancelReadingScrollRestore()
+  }
+  if (restoringReadingScroll.value) return
+  readingScrollTop.value = reader.scrollTop
+  clearTimeout(timer)
+  timer = setTimeout(() => savePosition(), 750)
+}
 async function flushCurrent() {
   if (loading.value || !data.value) return true
   if (practiceWorkspace.value && !await practiceWorkspace.value.save()) return false

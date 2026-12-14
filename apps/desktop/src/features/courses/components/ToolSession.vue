@@ -47,7 +47,7 @@ function addNote(block:NotebookBlock){if(props.tool!=='notes'||props.paused||not
 const exit=useSafeStudyExit({busy:()=>!!answers.busy.value||notebook.busy.value,hasProblem,flush,retry,suspend})
 async function reload(){if(props.tool==='notes'){if(!notebook.dirty.value&&!notebook.pending.value&&!notebook.recovery.value)await notebook.load()}else if(!answers.dirty.value&&!answers.pending.value&&!answers.recovery.value)await answers.load()}
 async function select(next:number){if(Number.isInteger(next)&&next>=0&&next<(data.value?.lessons.length||0))index.value=next}
-defineExpose({flush,retry,suspend,exportUnsaved,addNote,reload,hasProblem,focusLesson:(id:string)=>{const i=data.value?.lessons.findIndex(l=>l.id===id)??-1;if(i>=0)index.value=i}})
+defineExpose({loading,flush,retry,suspend,exportUnsaved,addNote,reload,hasProblem,focusLesson:(id:string)=>{const i=data.value?.lessons.findIndex(l=>l.id===id)??-1;if(i>=0)index.value=i}})
 onBeforeUnmount(()=>{alive=false})
 onMounted(load)
 </script>
